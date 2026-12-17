@@ -341,7 +341,10 @@ class MainWindow(QMainWindow):
         self._idle()
         self.status.setText("· Scan failed")
         from ..scan import ScanResult
-        self.briefing.show_result(ScanResult("chat_list_not_showing", detail=err), None)
+        failed = ScanResult("chat_list_not_showing", detail=err)
+        self.last, self.last_time = (failed, None), datetime.now()
+        self.briefing.show_result(failed, None)
+        self.scan_done.emit(failed, None)
 
     def cancel_scan(self):
         if self.worker:
@@ -452,6 +455,7 @@ def run(argv=None) -> int:
     ap.add_argument("--name", action="append")
     ap.add_argument("--screenshot", help="demo only: save the window to this PNG and exit")
     ap.add_argument("--ask", help="demo screenshot: ask this question")
+    ap.add_argument("--first-run", action="store_true", help="show First-run setup even if it was done")
     ap.add_argument("--page", default="briefing", choices=["briefing", "people", "settings"], help="demo screenshot page")
     args = ap.parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1])
@@ -488,13 +492,19 @@ def run(argv=None) -> int:
         win.scan_done.connect(app.tray.update_from)
         app.tray.show()
     win.show()
+    first = None
+    if args.first_run or (not args.demo and win.store().get_setting("setup_done") != "1"):
+        from .first_run import FirstRun
+        first = FirstRun(win)
+        first.show()
+        first.check()
     if args.screenshot:
         if not args.demo:
             raise SystemExit("--screenshot is for --demo only (never capture real chats)")
         from PySide6.QtCore import QTimer
 
         def snap():
-            win.grab().save(args.screenshot)
+            (first or win).grab().save(args.screenshot)
             app.quit()
 
         def open_first():
@@ -510,7 +520,8 @@ def run(argv=None) -> int:
                 btns = [b for b in win.answer.findChildren(QPushButton) if b.text() == "Show in Teams"]
                 if btns:
                     btns[0].click()
-        win.brief()
+        if first is None:
+            win.brief()
         QTimer.singleShot(1600, show_first)
         QTimer.singleShot(1200, open_first)
         QTimer.singleShot(2200, snap)

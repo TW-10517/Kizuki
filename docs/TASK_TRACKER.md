@@ -369,6 +369,16 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Acceptance criteria:** ≥18 of 20 real questions answered right (user); Show in Teams draws a click-through box on the right row, or says honestly where it is; Teams never clicked, focused, scrolled or raised
 - **Differs from design:** Ask is a box in Kizuki's command bar (the hotkey stays Brief me); Esc hides the highlight only while Kizuki has focus (a global Esc would take Esc away from other apps)
 
+### T-041 · B4: First-run setup, no-network check, launcher
+- **Requirements:** REQ-004, REQ-011
+- **Priority:** P1
+- **Depends on:** T-036
+- **Status:** TESTING
+- **Files:** app/src/kizuki/scan.py (setup_checks, teams_language), ui/first_run.py, ui/app.py (shown until finished; failures reach it), Kizuki.cmd; tests/test_setup.py, tests/test_no_network.py
+- **Test status:** 4 setup tests, 4 no-network tests (only ai.py may import network code; AI refuses non-local hosts). Demo screenshot matches screen 1 (5 of 5 checks)
+- **Acceptance criteria:** first launch shows the checks from one read-only scan, Finish only when all pass, names saved; user runs it on the work PC
+- **Open:** exact Teams steps for turning previews back on (needs the user's Teams); installer (PyInstaller would be a new download, needs approval)
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1

@@ -167,3 +167,40 @@ def scan(window=None) -> ScanResult:  # pragma: no cover - needs Teams
         return classify(gather_rows(window), window_title=title)
     except Exception as e:  # Teams is open but its tree couldn't be read
         return classify([], window_title=title, error=f"{type(e).__name__}: {e}")
+
+
+def teams_language(items) -> str:
+    """Which language Teams shows its chat list in, from the row words. "" when unknown."""
+    texts = [getattr(i, "raw_text", "") for i in items]
+    if any("最後のメッセージ" in t or "バッジ付き" in t for t in texts):
+        return "日本語"
+    if any("Last message" in t for t in texts):
+        return "English"
+    return ""
+
+
+def setup_checks(result) -> list[tuple[str, bool, str]]:
+    """First-run checks (approved screen 1) from one read-only scan: (title, passed, detail)."""
+    s = result.state
+    checks = [
+        ("Teams is running", s != "teams_not_open", "" if s != "teams_not_open" else MESSAGES[s][1]),
+        ("Signed in", s not in ("teams_not_open", "signed_out"), MESSAGES["signed_out"][1] if s == "signed_out" else ""),
+    ]
+    readable = s in ("ok", "previews_off")
+    if readable:
+        detail = f"{result.chats_read} chats found. Teams stayed in the background."
+    elif s in MESSAGES:
+        detail = MESSAGES[s][1]
+    else:
+        detail = result.detail
+    checks.append(("Chat list readable", readable, detail))
+    lang = teams_language(result.items)
+    if readable:
+        checks.append((f"Teams language: {lang or 'unknown'}", bool(lang),
+                       "Kizuki understands Japanese and English Teams." if lang else
+                       "Kizuki couldn't tell. It understands Japanese and English Teams."))
+    checks.append(("Message previews are on" if s != "previews_off" else "Message previews are off",
+                   s != "previews_off" and readable,
+                   "" if s != "previews_off" else "Kizuki found names but no message text, so it can't tell "
+                   "what needs you. In Teams' settings, turn message previews back on, then choose Check again."))
+    return checks

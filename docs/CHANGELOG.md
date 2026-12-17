@@ -50,3 +50,4 @@
 - B2 slice 3: People & channels (who messages you, VIP/ignore/keyword lists, editable points, rule test); demo uses a temp database with made-up history
 - B2 slice 4: Settings (changeable hotkey, @mention names, pause, Teams check, retention, open folder, Clear all data); BUG-009 fixed
 - B3: Ask box and answer panel in the app; Show in Teams locates the row read-only and draws a click-through highlight, or says where it is
+- B4: First-run setup on first launch, static no-network test, Kizuki.cmd launcher
