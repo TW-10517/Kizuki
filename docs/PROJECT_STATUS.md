@@ -29,7 +29,7 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Task | Blocked by | Action needed |
 | --- | --- | --- |
-| Phase 1+ (build) | Phase 0 open items: Teams minimised, virtualised chat list (RISK-016), checks 1–2, briefing review | User |
+| Phase 1+ (build) | Phase 0 open items: Teams minimised, rendered-rows coverage (D-015), checks 1–2, briefing review | User |
 | T-002 case D | A colleague must send a message to a chat left open in Teams | User arranges this |
 
 ## Top risks
@@ -45,5 +45,5 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 
 1. User reviews phase0/output/briefing_live.txt (T-019)
 2. Manual checks 1 (cases A–F) and 2 (idle hook), check 4 (Teams preview setting steps for First-run)
-3. Decide how to handle the virtualised chat list (RISK-016)
+3. Check that chats with new messages are always in the rendered rows (D-015)
 4. Record the full Phase 0 gate; if PASS, start Phase 1 build (app shell in PySide6 from the approved screens)

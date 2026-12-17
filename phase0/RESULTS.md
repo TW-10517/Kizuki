@@ -62,3 +62,7 @@ Note: only 21 chats were found this time (74 earlier); 19 of 38 rows were offscr
 | 1 | 72 unique | 1 | 5.6 s | Yes (76.6 → 76.6%) | Changed to Teams during the run: **cause unknown** (the user may have switched to Teams) |
 | 2 | 72 unique | 1 | 10.2 s | **No** | Teams was already in front before the run, so this proves nothing |
 Inconclusive: needs a controlled run with another window in front and Teams untouched.
+| 3 (controlled: other window in front, Teams untouched) | 71 | 2 | 9.7 s | Yes (0 → 0%) | **Teams brought to front** |
+| 4 (straight after 3) | 71 | 1 | 10.2 s | Yes | Teams already in front (from run 3) |
+
+**Result: FAIL vs D-010.** ScrollPattern.SetScrollPercent on the Teams chat list activates the Teams window (runs 1 and 3, both with another window in front first). Scrolling is not allowed: bringing Teams forward can mark the open chat read (RISK-001). v1 reads only the rows Teams has rendered (RISK-016).

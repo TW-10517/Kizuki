@@ -16,3 +16,10 @@
 | D-012 | 2026-12-17 | v1 ships rules-only: no AI summaries; the briefing shows each chat's real preview. AI summaries (REQ-008) move to v2 | qwen2.5:3b credits messages to the wrong chat and changes details (RISK-015); 7b too slow; better models cannot be downloaded; cloud AI breaks the 127.0.0.1-only rule. The AI code stays in app/ai.py, unused, for v2 | User (2026-12-17) |
 | D-013 | 2026-12-17 | Phase 0 gate: CONDITIONAL PASS for the Design phase only; build phases wait for REQ-001 proof | Design touches no Teams and no app code, so it carries little risk; REQ-001 is still the stop/go risk. Screens follow Plan v3, adjusted for D-010 (no capture/OCR steps) and D-012 (raw previews, no AI) | User (2026-12-17) |
 | D-014 | 2026-12-17 | Visual style: familiar Windows 11 look (light grey ground, white panels, Windows-blue accent #0F6CBD, initials avatars, top command bar, left rail, Segoe UI + Noto Sans JP). Replaces Plan v3's navy dark mode | User disliked the first (navy) design and chose "Teams-like familiar". Generic Windows style, no Teams branding, so Kizuki never looks like Teams itself | User (2026-12-17) |
+
+## D-015 · Do not scroll the Teams chat list (2026-12-17)
+- **Context:** the chat list is virtualised (RISK-016); only rows near the scroll position are exposed.
+- **Tested:** UI Automation ScrollPattern (check 6g). It reads 71–72 of ~74 chats, but in two controlled runs it brought Teams to the front.
+- **Decision:** v1 never scrolls the list. It reads only rendered rows. The briefing and the "Nothing new" state say how many chats were read, so a partial read is never shown as complete (REQ-011).
+- **Consequence:** chats far down the list can be missed. Chats with new messages move to the top of their section, which is usually rendered, but this is not guaranteed.
+- **Approved by:** user chose to test scrolling; result applied per D-010.
