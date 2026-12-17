@@ -49,3 +49,8 @@
 - **Context:** The approved Settings screen shows Theme (System/Light/Dark) and App language (English/日本語). Neither was built in B2.
 - **Decision (user):** Drop both from v1. v1 ships light theme, English interface; it still reads Japanese and English Teams.
 - **Consequence:** Settings in the app has no Theme or App language rows; the design canvas still shows them (marked as later). Candidates for v1.1 (backlog T-042).
+
+## D-021 · v1 ships as a folder with Setup.cmd and Kizuki.cmd (2026-12-17)
+- **Context:** An installer (PyInstaller) would be a new download and dependency.
+- **Decision (user):** Ship the kizuki folder. `Setup.cmd` makes `app\.venv` with Python 3.12 and installs only from `wheels\` (no internet, app/requirements-v1.txt); `Kizuki.cmd` starts the app without a console.
+- **Needs:** Python 3.12 (py launcher) on the PC, and the wheels folder copied with the repo (wheels are gitignored, so a git clone alone is not enough).

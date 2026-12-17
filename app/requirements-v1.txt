@@ -1,0 +1,5 @@
+# Kizuki v1 runtime (D-021). Installed offline from ..\wheels by Setup.cmd; nothing is downloaded.
+rapidfuzz>=3.0
+pywinauto==0.6.9
+pywin32
+PySide6-Essentials==6.12.1

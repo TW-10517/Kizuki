@@ -33,3 +33,4 @@
 | 2026-12-17 | phase0/check_b3_point.py (live, counts only) | PASS | 23/23 chats located: 6 visible, 3 above, 14 below, 0 not found; Teams state unchanged |
 | 2026-12-17 | `python -m pytest -q` in app/ | 122 passed | Adds first-run checks and no-network tests |
 | 2026-12-17 | `kizuki app --demo --first-run --screenshot` | PASS | First-run setup renders as approved; Finish enabled at 5 of 5 |
+| 2026-12-17 | `Setup.cmd` (offline) then demo in app\.venv | PASS | 7 packages from wheels\, no internet; pythoncom, pywinauto, PySide6, rapidfuzz import; demo window rendered |

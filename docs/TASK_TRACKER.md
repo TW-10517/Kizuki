@@ -377,7 +377,8 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Files:** app/src/kizuki/scan.py (setup_checks, teams_language), ui/first_run.py, ui/app.py (shown until finished; failures reach it), Kizuki.cmd; tests/test_setup.py, tests/test_no_network.py
 - **Test status:** 4 setup tests, 4 no-network tests (only ai.py may import network code; AI refuses non-local hosts). Demo screenshot matches screen 1 (5 of 5 checks)
 - **Acceptance criteria:** first launch shows the checks from one read-only scan, Finish only when all pass, names saved; user runs it on the work PC
-- **Open:** exact Teams steps for turning previews back on (needs the user's Teams); installer (PyInstaller would be a new download, needs approval)
+- **Install (D-021):** Setup.cmd ran on this PC: app\.venv created, 7 packages from wheels\ offline; demo ran in it. Not tried on a clean PC
+- **Open:** exact Teams steps for turning previews back on (needs the user's Teams)
 
 ### T-042 · v1.1: Dark theme and 日本語 interface
 - **Requirements:** — (out of v1, D-020)

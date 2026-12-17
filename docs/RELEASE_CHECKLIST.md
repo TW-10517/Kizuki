@@ -8,7 +8,7 @@ Release: Kizuki v1.0 (rules-only) · Date: 2026-12-17 · Assessed by: Claude (pr
 - [ ] Database migrations verified, backups tested: no migrations yet (schema v1); backup is not offered, by design (Clear all data / 30-day retention)
 - [x] Configuration correct, no secrets in the repository: no keys or tokens; database, wheels and venvs gitignored
 - [~] Security checks: no network except 127.0.0.1 (static test + host guard); names and messages DPAPI-encrypted, saved lists too; Teams read-only (D-010/D-015, live checks). Not done: dependency vulnerability scan (no network tool allowed here)
-- [ ] Installation tested on a clean machine: **no**. Runs from this folder via Kizuki.cmd; no installer (PyInstaller needs a download and approval)
+- [~] Installation: folder + Setup.cmd + Kizuki.cmd (D-021). Setup.cmd tested on this PC (offline, app\.venv). Not yet tested on a clean PC
 - [ ] Rollback and recovery documented: git tags not yet made; rollback = previous commit
 - [ ] User documentation available: First-run screen explains what Kizuki does; no user guide yet
 - [x] CHANGELOG.md updated
@@ -19,5 +19,5 @@ Decision: **NOT READY**
 
 Reasons and conditions:
 1. User acceptance on the work PC: full Brief me flow from the hotkey and tray (B2 gate), Item detail / People / Settings on real data, ~20 real Ask questions (target ≥18 right), Show in Teams highlight seen on the right row, First-run setup.
-2. Decisions: installer (approve PyInstaller download, or ship as folder + Kizuki.cmd); exact Teams steps for previews-off; T-027 (今すぐ as an urgent keyword).
-3. Dependency vulnerability scan and a clean-machine install test.
+2. Decisions: exact Teams steps for previews-off; T-027 (今すぐ as an urgent keyword).
+3. Dependency vulnerability scan and Setup.cmd on a clean PC.
