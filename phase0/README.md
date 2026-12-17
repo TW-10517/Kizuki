@@ -15,6 +15,8 @@ pip install -r requirements.txt
 If `pip install` of `sqlcipher3-wheels` fails, remove that line and continue.
 Check 8 will then test the fallback.
 
+> **2026-12-17 (D-017):** checks 1, 2, 4 and 5 are retired. They test the screenshot method that direct reading (D-010) replaced. Use checks 6b, 6i and `run_reader_test.bat`.
+
 ## Run the checks in this order
 
 | # | Command | What you do | Pass |

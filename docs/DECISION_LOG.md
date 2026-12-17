@@ -30,3 +30,8 @@
 - **How:** answers come from the rules engine over the chat-list items (D-012, no AI in v1). The highlight is a transparent, click-through, always-on-top Kizuki window placed over the row's UI Automation bounding rectangle. Teams is never touched.
 - **Voice:** text first. Offline Windows speech input is a later option, to be checked separately (must not use a cloud speech service).
 - **Scope change:** approved by the user 2026-12-17. Adds REQ-012, T-031, T-032.
+
+## D-017 · Retire the screenshot-era Phase 0 checks (2026-12-17)
+- **Context:** manual checks 1 (capture cases A–F), 2 (idle hook), 4 (view screenshots) and 5 (OCR) tested the original method: keyboard shortcuts, screenshots and OCR. D-010 replaced that with direct reading of the chat list, which sends no keys and takes no screenshots.
+- **Decision (user approved):** retire them: T-002, T-003, T-005, T-006 set to REJECTED. They are not counted as passed. The safety question behind check 1 was answered for direct reading by the REQ-001 test (unread chat stayed unread after 5 scans) and checks 6g/6i.
+- **Still open for the Phase 0 gate:** T-004 security software, user review of the live briefing (T-019), D-015 coverage of new messages. Teams preview steps for First-run stay open but don't block.

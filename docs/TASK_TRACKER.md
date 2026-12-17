@@ -30,7 +30,7 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-001, REQ-002, REQ-005
 - **Priority:** P0
 - **Depends on:** T-001
-- **Status:** CODE COMPLETE
+- **Status:** REJECTED (retired, D-017: no shortcuts or screenshots; the safety question was answered by REQ-001 direct-reading pass)
 - **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
 - **Files:** check_1_capture.py
 - **Acceptance criteria:** Unread counts identical; no text in Teams; 3 sources captured
@@ -40,7 +40,7 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-003
 - **Priority:** P0
 - **Depends on:** T-001
-- **Status:** CODE COMPLETE
+- **Status:** REJECTED (retired, D-017: Kizuki sends no keys, so no idle wait is needed)
 - **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
 - **Files:** check_2_idle_hook.py, kizuki_input.py
 - **Acceptance criteria:** verdict PASS
@@ -60,7 +60,7 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-005
 - **Priority:** P0
 - **Depends on:** T-001
-- **Status:** CODE COMPLETE
+- **Status:** REJECTED (retired, D-017: shortcuts unused. Previews-on remains as the First-run placeholder, T-030)
 - **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
 - **Files:** config.json
 - **Acceptance criteria:** Each confirmed or config fixed
@@ -70,7 +70,7 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-006
 - **Priority:** P0
 - **Depends on:** T-001
-- **Status:** CODE COMPLETE
+- **Status:** REJECTED (retired, D-017: no OCR in v1)
 - **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
 - **Files:** check_5_ocr.py
 - **Acceptance criteria:** Names, chats, times readable
