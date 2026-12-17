@@ -39,3 +39,4 @@
 - BUG-006 fixed: unread chats ("未読メッセージ" before the type) were dropped; now detected live. Found the chat list is virtualised (RISK-016)
 - D-015: scrolling the chat list brings Teams to the front (check 6g), so v1 reads rendered rows only
 - D-016: added "Ask and point" (Skydive-style, no clicking or typing in Teams), REQ-012; check 6h passed; Ask screen drawn (T-032)
+- Check 6i PASS: chat list reads the same with Teams minimised; Teams stays minimised

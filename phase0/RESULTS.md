@@ -71,3 +71,10 @@ Inconclusive: needs a controlled run with another window in front and Teams unto
 PASS. Bounding rectangles readable (rows 351×70 px). Only 3 of 72 rendered chat rows were inside Teams' visible area, so the design treats "further down the list" as the normal case. Teams not brought to front.
 
 User check after 6g (2026-12-17): the chat left unread **and** the chat open in Teams both stayed unread, even though scrolling brought Teams to the front twice. Bringing Teams forward without the user looking did not mark them read in this test. D-015 still stands: Kizuki must not take focus, and RISK-001 is not closed by one observation.
+
+### Check 6i: Teams minimised, 2026-12-17
+| Run | Before | After | Time | Items | Unread |
+| --- | --- | --- | --- | --- | --- |
+| 1 | minimised, not in front | minimised, not in front | 0.88 s | 27 | 7 |
+| 2 | minimised, not in front | minimised, not in front | 0.73 s | 27 | 7 |
+**PASS.** Same 27 items as with Teams open. Teams was minimised by Claude through Windows (ShowWindow SW_SHOWMINNOACTIVE, with the user's OK), because two earlier attempts found Teams not actually minimised. Earlier 6b "brought_to_front" flag counted any foreground change, so it was too loose; 6i checks Teams' own window.
