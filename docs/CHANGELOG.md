@@ -48,3 +48,4 @@
 - D-019: hotkey Ctrl+Alt+B (Ctrl+Alt+K taken); designs updated
 - B2 slice 2: Item detail (why ranked with points, how often, wrong priority, VIP/ignore/handled saved encrypted, raw text)
 - B2 slice 3: People & channels (who messages you, VIP/ignore/keyword lists, editable points, rule test); demo uses a temp database with made-up history
+- B2 slice 4: Settings (changeable hotkey, @mention names, pause, Teams check, retention, open folder, Clear all data); BUG-009 fixed

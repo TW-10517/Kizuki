@@ -18,9 +18,10 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, 
 
 from ..rules import RuleConfig
 from . import theme
-from .hotkey import GlobalHotkey
+from .hotkey import DEFAULT as DEFAULT_HOTKEY, GlobalHotkey
 from .detail import DetailPanel
 from .people_view import PeoplePage
+from .settings_view import SettingsPage
 from .views import BriefingView, ScanOverlay, label
 from .worker import ScanWorker
 
@@ -64,6 +65,10 @@ class MainWindow(QMainWindow):
         self.worker = None
         self.busy = False
         self.last = None
+        self.last_time = None
+        self.hotkey = None      # GlobalHotkey, set by run()
+        self.tray = None
+        self.db_file = None
         self.setWindowTitle("Kizuki")
         self.setWindowIcon(logo_icon())
         self.resize(1100, 760)
@@ -114,12 +119,13 @@ class MainWindow(QMainWindow):
         self.detail.ignore.connect(self._ignore)
         self._store = None
         self.people = PeoplePage(self.store)
+        self.settings = SettingsPage(self)
         self.pages.addWidget(self.briefing)
         group = QButtonGroup(self)
         self.rail_buttons = {}
         for i, (text, page) in enumerate([("Briefing", self.briefing),
                                           ("People", self.people),
-                                          ("Settings", self._placeholder("Settings", "Next B2 slice"))]):
+                                          ("Settings", self.settings)]):
             if i:
                 self.pages.addWidget(page)
             btn = QToolButton(objectName="railButton", text=text, checkable=True)
@@ -156,6 +162,41 @@ class MainWindow(QMainWindow):
     def _vips(self) -> set:
         from ..prefs import get_list
         return set(get_list(self.store(), "vips"))
+
+    # ---- Settings actions
+    def db_path(self):
+        return self.db_file
+
+    def change_hotkey(self, combo: str):
+        from .hotkey import parse
+        parsed = parse(combo)
+        if parsed is None:
+            return False, f"{combo} can't be used. Use Ctrl, Alt or Win with a letter, digit, Space or F1–F12."
+        if self.hotkey is None:
+            return False, "Hotkeys aren't available here."
+        if not self.hotkey.set_combo(parsed[2]):
+            return False, f"{parsed[2]} is used by another app. {self.hotkey.text} is still on."
+        self.store().set_setting("hotkey", self.hotkey.text)
+        if self.tray:
+            self.tray.set_hotkey_text(self.hotkey.text)
+        return True, f"Saved. Press {self.hotkey.text} to Brief me."
+
+    def apply_pause(self, on: bool):
+        if self.hotkey:
+            if on:
+                self.hotkey.unregister()
+            else:
+                self.hotkey.set_combo(self.store().get_setting("hotkey") or self.hotkey.text)
+        self.status.setText("· Paused" if on else "· Resumed")
+
+    def clear_all_data(self) -> list:
+        removed = self.store().clear_all()
+        self._store = None
+        self.last = None
+        self.detail.hide()
+        self.briefing._clear()
+        self.status.setText("· All data cleared")
+        return removed
 
     def open_item(self, entry):
         self.briefing.select(entry)
@@ -202,6 +243,11 @@ class MainWindow(QMainWindow):
     def brief(self) -> None:
         if self.busy:
             return
+        from ..prefs import is_paused
+        if is_paused(self.store()):
+            self.show_window()
+            self.status.setText("· Paused. Resume in Settings.")
+            return
         self.busy = True
         self.show_window()
         self.pages.setCurrentWidget(self.briefing)
@@ -224,10 +270,13 @@ class MainWindow(QMainWindow):
             return
         self._idle()
         self.last = (result, briefing)
+        self.last_time = datetime.now()
         self.detail.hide()
         self.briefing.show_result(result, briefing)
         if self.pages.currentWidget() is self.people:
             self.people.refresh()
+        if self.pages.currentWidget() is self.settings:
+            self.settings.refresh()
         if result.state == "ok":
             self.status.setText(f"· Last scan {datetime.now():%H:%M} · {result.chats_read} chats read")
         else:
@@ -273,7 +322,7 @@ class Tray(QSystemTrayIcon):
         self.header.setEnabled(False)
         m.addAction(self.header)
         m.addSeparator()
-        m.addAction(f"Brief me\t{hotkey_text}", win.brief)
+        self.brief_action = m.addAction(f"Brief me\t{hotkey_text}", win.brief)
         m.addAction("Open Kizuki", win.show_window)
         m.addSeparator()
         m.addAction("Quit", self.quit)
@@ -281,6 +330,9 @@ class Tray(QSystemTrayIcon):
         self.menu = m
         self.activated.connect(lambda reason: win.show_window()
                                if reason == QSystemTrayIcon.Trigger else None)
+
+    def set_hotkey_text(self, text: str):
+        self.brief_action.setText(f"Brief me\t{text}")
 
     def update_from(self, result, briefing):
         now = briefing.counts["now"] if briefing else 0
@@ -365,10 +417,18 @@ def run(argv=None) -> int:
     else:
         factory = lambda: open_store(Path(default_db()))
     win = MainWindow(factory, RuleConfig(display_names=args.name or []), demo=demo_data if args.demo else None)
-    hotkey = GlobalHotkey(app)
+    win.db_file = str(demo_db) if args.demo else str(default_db())
+    from ..prefs import is_paused
+    hotkey = GlobalHotkey(app, win.store().get_setting("hotkey") or DEFAULT_HOTKEY)
+    if not hotkey.registered and hotkey.text != DEFAULT_HOTKEY:
+        hotkey.set_combo(DEFAULT_HOTKEY)        # saved one is now taken: fall back
+    if is_paused(win.store()):
+        hotkey.unregister()
     hotkey.pressed.connect(win.brief)
+    win.hotkey = hotkey
     if QSystemTrayIcon.isSystemTrayAvailable():
         app.tray = Tray(win, hotkey.text)
+        win.tray = app.tray
         win.scan_done.connect(app.tray.update_from)
         app.tray.show()
     win.show()

@@ -6,9 +6,9 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Measure | Value |
 | --- | --- |
-| Verified completion | 55% (17 of 31 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
+| Verified completion | 53% (17 of 32 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
 | Implemented, not yet verified | 11 tasks: T-010–T-018 TESTING (core modules); T-035 TESTING (question matcher, needs the user's 20-question check); 92/92 unit tests |
-| Current phase | B2 App shell in progress (slices 1–3 of 4 done: shell, Briefing, overlay, states, tray, hotkey, Item detail, People & channels) |
+| Current phase | B2 App shell in progress (all 4 slices built, in TESTING; gate needs the user's live run) |
 | Phase gate status | Phase 0: CONDITIONAL PASS (full, 2026-12-17). Phase D: PASS (all 7 screens approved) |
 | Open bugs (critical / high / other) | 0 / 0 / 0 (BUG-006 high, fixed and verified) |
 | Last test run | 2026-12-17: 6i Teams minimised PASS (27 items, 0.7–0.9 s); after scroll tests both chats stayed unread (user); REQ-001 PASS for direct reading (chat stayed unread after 5 reads); BUG-006 fixed, unread chat now detected; 54/54 tests; checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
@@ -40,6 +40,6 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 ## Next recommended actions
 
 1. User: try `python -m kizuki app` (or Ctrl+Alt+B while it runs) on the real briefing
-2. B2 slice 4: Settings
+2. Decide: Theme (dark) and 日本語 UI, from the approved Settings design
 3. Decision: T-027 urgent keywords
 4. User: try `python -m kizuki ask` with ~20 real questions and say how many were right (T-035)

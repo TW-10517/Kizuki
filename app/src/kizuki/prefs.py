@@ -66,3 +66,28 @@ def set_points(store, changes: dict) -> None:
         if k in pts and isinstance(v, int) and not isinstance(v, bool) and -200 <= v <= 200:
             pts[k] = v
     store.set_setting("points", json.dumps(pts))
+
+
+RETENTION_DEFAULT, RETENTION_MIN, RETENTION_MAX = 30, 1, 365
+
+
+def retention_days(store) -> int:
+    try:
+        d = int(store.get_setting("retention_days") or RETENTION_DEFAULT)
+    except ValueError:
+        d = RETENTION_DEFAULT
+    return min(max(d, RETENTION_MIN), RETENTION_MAX)
+
+
+def set_retention_days(store, days: int) -> int:
+    d = min(max(int(days), RETENTION_MIN), RETENTION_MAX)
+    store.set_setting("retention_days", str(d))
+    return d
+
+
+def is_paused(store) -> bool:
+    return store.get_setting("paused") == "1"
+
+
+def set_paused(store, on: bool) -> None:
+    store.set_setting("paused", "1" if on else "0")

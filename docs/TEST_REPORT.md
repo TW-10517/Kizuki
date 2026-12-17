@@ -25,3 +25,6 @@
 | 2026-12-17 | phase0/check_b2_live_app.py (live) | PASS | 2 scans ok (23/27 chats); hotkey Ctrl+Alt+B registered; Teams already in front before each scan and unchanged after |
 | 2026-12-17 | `python -m pytest -q` in app/ | 103 passed | Adds People & channels tests (5 logic, 1 offscreen UI) |
 | 2026-12-17 | `kizuki app --demo --page people --screenshot` | PASS | People & channels renders as approved: who messages you, lists with remove, add, rule points, test button |
+| 2026-12-17 | `python -m pytest -q` in app/ | 109 passed | Adds hotkey parsing, retention, pause, Settings page tests |
+| 2026-12-17 | Live hotkey change script (work PC) | PASS | Ctrl+Alt+B → Ctrl+Shift+Space ok; Ctrl+Alt+K refused, previous kept; back to Ctrl+Alt+B saved; pause/resume |
+| 2026-12-17 | `kizuki app --demo --page settings --screenshot` | PASS (partial) | Matches screen 6 except Theme and App language (not built) |

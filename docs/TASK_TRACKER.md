@@ -349,6 +349,16 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Test status:** 6 tests (lists from defaults, points validated, recent items, rule test counts and moves, who-messages-you ranking, page buttons save). Demo screenshot matches approved screen 5 (made-up history)
 - **Acceptance criteria:** user sees who messages them most (approx.), edits VIP/ignore/keyword lists and points, runs "Test on recent items" without changing anything; changes apply from the next scan; user checks on real data
 
+### T-039 · B2 slice 4: Settings
+- **Requirements:** REQ-004, REQ-011, REQ-013 (retention / clear data)
+- **Priority:** P1
+- **Depends on:** T-038
+- **Status:** TESTING
+- **Files:** app/src/kizuki/ui/settings_view.py, ui/hotkey.py (parse, set_combo), prefs.py (retention, pause), ui/worker.py (store closed after each scan, retention applied); tests/test_settings_support.py, tests/test_ui_people.py
+- **Test status:** 6 new tests. Live on the work PC: hotkey changed to Ctrl+Shift+Space and back, Ctrl+Alt+K refused with the old key kept, pause unregisters and resume re-registers. Demo screenshot matches screen 6 except Theme and App language (not built, open question)
+- **Acceptance criteria:** hotkey changeable and saved; @mention names, pause, retention saved; Clear all data asks first and deletes the database; Teams check shows the last scan state
+- **Not built:** Theme (System/Light/Dark) and App language (English/日本語) from the approved design: waiting on user decision
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1

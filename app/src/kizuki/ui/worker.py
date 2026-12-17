@@ -9,7 +9,7 @@ import copy
 
 from ..frequency import FrequencyStats
 from ..pipeline import process_scan
-from ..prefs import load_rule_config
+from ..prefs import load_rule_config, retention_days
 from ..rules import RuleConfig
 from ..scan import ScanResult, scan
 
@@ -59,10 +59,13 @@ class ScanWorker(QObject):
             if result.state == "ok":
                 self.stage.emit(3, result.chats_read)
                 store, now = self._store_factory(), datetime.now()
-                cfg = load_rule_config(store, base=copy.deepcopy(self._cfg))   # saved VIP/ignore lists
-                briefing = process_scan(result.items, store, cfg, now)
-                briefing.freq = FrequencyStats(store.observations(7, now), now)
-                self.vips = cfg.vips
+                try:
+                    cfg = load_rule_config(store, base=copy.deepcopy(self._cfg))   # saved lists and points
+                    briefing = process_scan(result.items, store, cfg, now, retention_days=retention_days(store))
+                    briefing.freq = FrequencyStats(store.observations(7, now), now)
+                    self.vips = cfg.vips
+                finally:
+                    store.close()   # one connection per scan, always closed (Clear all data needs the file free)
             if not self._cancel:
                 self.finished.emit(result, briefing)
         except Exception as e:  # never crash the app on a scan

@@ -32,3 +32,36 @@ def test_add_keyword_edit_points_and_test(qapp, tmp_path):
     assert "Run Brief me first" in page.test_note.text()
     page._change("vips", "Ito", True)
     assert get_list(s, "vips") == ["Ito"]
+
+
+def test_settings_page_saves_names_retention_and_clears(qapp, tmp_path):
+    from kizuki.prefs import retention_days
+    from kizuki.ui.app import MainWindow
+    from kizuki.rules import RuleConfig
+    from kizuki.ui.settings_view import SettingsPage
+    db = tmp_path / "k.db"
+    win = MainWindow(lambda: Store(db), RuleConfig())
+    win.db_file = str(db)
+    page = win.settings
+    page.refresh()
+    page.name_in.setText("Gokul")
+    page._add_name()
+    assert get_list(win.store(), "display_names") == ["Gokul"]
+    page.keep.setValue(14)
+    page._keep_set()
+    assert retention_days(win.store()) == 14
+    page._toggle_pause()
+    win.brief()                       # paused: no scan starts
+    assert not win.busy and "Paused" in win.status.text()
+    removed = win.clear_all_data()
+    assert str(db) in removed and not db.exists()
+    assert get_list(win.store(), "display_names") == []      # fresh store after clearing
+    assert isinstance(page, SettingsPage)
+
+
+def test_change_hotkey_rejects_bad_keys(qapp, tmp_path):
+    from kizuki.ui.app import MainWindow
+    from kizuki.rules import RuleConfig
+    win = MainWindow(lambda: Store(tmp_path / "k.db"), RuleConfig())
+    ok, msg = win.change_hotkey("Shift+B")
+    assert not ok and "can't be used" in msg
