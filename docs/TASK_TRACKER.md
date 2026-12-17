@@ -8,10 +8,10 @@ A task is DONE only when its acceptance criteria are verified.
 | Status | Count |
 | --- | --- |
 | VERIFIED (T-001, T-007, T-009, T-021) | 4 |
-| BACKLOG v2 (T-008 AI summaries) | 1 |
-| CODE COMPLETE, parked v2 (T-020) | 1 |
-| CODE COMPLETE (Phase 0 checks not run yet: T-002 to T-006) | 5 |
-| TESTING (core modules, unit tests pass on Linux) | 8 |
+| DONE (design: T-022–T-026, T-028–T-030) | 8 |
+| TESTING (T-010–T-019) | 10 |
+| CODE COMPLETE (Phase 0 checks T-002–T-006; T-020 parked v2) | 6 |
+| BACKLOG (T-008 v2; T-027 user decision) | 2 |
 
 ## Phase 0 tasks
 
@@ -284,11 +284,12 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Requirements:** REQ-011
 - **Priority:** P1
 - **Depends on:** T-029
-- **Status:** NEEDS REVIEW (user approval)
+- **Status:** DONE
+- **Test status:** approved by user 2026-12-17 (one placeholder: Teams preview steps, Phase 0 check 4)
 - **Acceptance criteria:** user approves; promises (chat list only, never opens a chat, stays on this PC); checks: Teams running, signed in, chat list readable, Teams language, message previews (with fix steps), @mention names; Check again; Finish only when checks pass. OCR and AI checks dropped (D-010, D-012). Open placeholder: exact Teams steps for previews (Phase 0 check 4)
 
 ### T-024 · Remaining screens in design order: scan overlay + error states · Settings + tray · First-run setup
 - **Priority:** P1
 - **Depends on:** T-023 approved
-- **Status:** BACKLOG
+- **Status:** DONE (split into T-025, T-026, T-028, T-029, T-030, all approved 2026-12-17)
 

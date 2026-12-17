@@ -34,3 +34,4 @@
 - Next task: user reviews briefing_live.txt and runs manual checks 1–2
 - D-013: Phase 0 CONDITIONAL PASS for Design only. Phase D started: brand sheet (T-022) and Briefing screen (T-023) drawn, waiting for approval
 - D-014: design restyled to a familiar Windows 11 look; brand sheet and Briefing redrawn
+- Phase D PASS: all 7 screens approved (T-022–T-030). Next: prove REQ-001, then the full Phase 0 gate before Phase 1 build
