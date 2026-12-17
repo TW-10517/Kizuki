@@ -291,7 +291,8 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Requirements:** REQ-012
 - **Priority:** P1
 - **Depends on:** T-031
-- **Status:** NEEDS REVIEW (user approval)
+- **Status:** DONE
+- **Test status:** approved by user 2026-12-17
 - **Acceptance criteria:** user approves the Ask panel (question box, answers, "Show in Teams"), the highlight over a Teams row, and the off-screen case
 
 ### T-030 · Screen 1: First-run setup

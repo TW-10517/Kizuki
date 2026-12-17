@@ -19,3 +19,4 @@ Approved scope: Plan v3 (Claude Doc "Kizuki – Teams Briefing Agent: Plan v3"),
 | --- | --- | --- | --- |
 | 0 | **CONDITIONAL PASS — Design only** | 2026-12-17 | Approved by user (D-013). Passed: storage (8), direct reading works in background without focus (6, 6b). Open, must pass before any build phase (1–6): REQ-001 unread counts unchanged by a scan, unread detection (RISK-014), Teams minimised, manual checks 1–2, user review of briefing_live.txt |
 | D | **PASS** | 2026-12-17 | All 7 screens approved by user (brand, Briefing, Item detail, People & channels, overlay + states, Settings + tray, First-run). Style D-014. One open placeholder: Teams preview steps (Phase 0 check 4) |
+| D (addendum) | **PASS** | 2026-12-17 | Screen 8 "Ask and point" approved (D-016, REQ-012) |
