@@ -8,7 +8,7 @@ As of: 2026-12-17 · Updated by: Claude
 | --- | --- |
 | Verified completion | 50% (17 of 34 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
 | Implemented, not yet verified | 11 tasks: T-010–T-018 TESTING (core modules); T-035 TESTING (question matcher, needs the user's 20-question check); 92/92 unit tests |
-| Current phase | B2 App shell in progress (all 4 slices built, in TESTING; gate needs the user's live run) |
+| Current phase | B2 App shell in progress B2, B3, B4 built and in TESTING; release assessment NOT READY until user acceptance (RELEASE_CHECKLIST.md) |
 | Phase gate status | Phase 0: CONDITIONAL PASS (full, 2026-12-17). Phase D: PASS (all 7 screens approved) |
 | Open bugs (critical / high / other) | 0 / 0 / 0 (BUG-006 high, fixed and verified) |
 | Last test run | 2026-12-17: 6i Teams minimised PASS (27 items, 0.7–0.9 s); after scroll tests both chats stayed unread (user); REQ-001 PASS for direct reading (chat stayed unread after 5 reads); BUG-006 fixed, unread chat now detected; 54/54 tests; checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
@@ -39,7 +39,7 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 
 ## Next recommended actions
 
-1. User: try `python -m kizuki app` (or Ctrl+Alt+B while it runs) on the real briefing
-2. Decide: Theme (dark) and 日本語 UI, from the approved Settings design
-3. Decision: T-027 urgent keywords
-4. User: try `python -m kizuki ask` with ~20 real questions and say how many were right (T-035)
+1. User acceptance on the work PC: start with Kizuki.cmd; First-run, Brief me via Ctrl+Alt+B and tray, Item detail, People, Settings, ~20 Ask questions (≥18 right), Show in Teams highlight (T-036–T-041)
+2. Decide: Theme (dark) and 日本語 UI — build or drop from v1
+3. Decide: installer (approve PyInstaller download) or ship as folder + Kizuki.cmd
+4. Decide: T-027 (今すぐ as urgent keyword); give the exact Teams steps for turning previews back on
