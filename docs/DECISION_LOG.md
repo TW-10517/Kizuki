@@ -35,3 +35,8 @@
 - **Context:** manual checks 1 (capture cases A–F), 2 (idle hook), 4 (view screenshots) and 5 (OCR) tested the original method: keyboard shortcuts, screenshots and OCR. D-010 replaced that with direct reading of the chat list, which sends no keys and takes no screenshots.
 - **Decision (user approved):** retire them: T-002, T-003, T-005, T-006 set to REJECTED. They are not counted as passed. The safety question behind check 1 was answered for direct reading by the REQ-001 test (unread chat stayed unread after 5 scans) and checks 6g/6i.
 - **Still open for the Phase 0 gate:** T-004 security software, user review of the live briefing (T-019), D-015 coverage of new messages. Teams preview steps for First-run stay open but don't block.
+
+## D-018 · Re-plan build phases as B1–B4 (2026-12-17)
+- **Context:** original phases 1–3, 5 and 6 assumed shortcuts, screenshots and OCR. D-010, D-012 and D-017 replaced that approach.
+- **Decision (user approved):** build in B1 Reader service → B2 App shell → B3 Ask and point → B4 Polish & release (see MASTER_PLAN.md). Retire REQ-003 and REQ-006; REQ-005 v1 = chat list + team badges; REQ-010 ≤5 s.
+- **Risk:** B2 needs PySide6, not installable offline yet (RISK-017).

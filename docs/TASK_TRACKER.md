@@ -299,8 +299,18 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 ### T-033 · Warn when the top of a chat-list section isn't rendered
 - **Requirements:** REQ-011, D-015
 - **Priority:** P1
-- **Status:** READY
+- **Status:** VERIFIED
+- **Test status:** 4 unit tests (header missing, Chats collapsed, partial "never Nothing new", English headers); live 10/10 coverage_ok
 - **Acceptance criteria:** if a section header (お気に入り, チャット, custom) or its first rows aren't in the rendered rows, the briefing says "Kizuki can't see the top of your chat list; scroll it to the top in Teams" and never shows "Nothing new"; unit tests on recorded row structures
+
+### T-034 · B1 Reader service: scan(), states, command-line briefing
+- **Requirements:** REQ-001, REQ-002, REQ-010, REQ-011
+- **Priority:** P0
+- **Depends on:** T-021, T-033
+- **Status:** VERIFIED (error states by unit tests; live error states not provoked)
+- **Files:** app/src/kizuki/scan.py, app/src/kizuki/__main__.py, app/tests/test_scan.py, phase0/check_b1_ten_scans.py
+- **Test status:** 68/68 unit tests; B1 gate 10 live scans 2026-12-17: all ok, unread stable (2), Teams never activated, minimised state unchanged, 1.25–2.16 s
+- **Acceptance criteria:** scan() returns items, coverage and one of 7 states; `python -m kizuki brief` prints the briefing (`--counts-only` for testing); never a false "Nothing new"; 10 live scans without disturbing Teams
 
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011

@@ -6,9 +6,9 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Measure | Value |
 | --- | --- |
-| Verified completion | 58% (15 of 26 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
+| Verified completion | 64% (18 of 28 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
 | Implemented, not yet verified | 16 tasks: T-002–T-006 Phase 0 checks not run; T-010–T-019 TESTING (53/53 unit tests pass on the user's PC) |
-| Current phase | Phase 0 CONDITIONAL PASS, Phase D PASS. Next: re-plan build phases 1–3 for direct reading |
+| Current phase | B1 Reader service PASS. Next: B2 App shell (blocked on PySide6, RISK-017) |
 | Phase gate status | Phase 0: CONDITIONAL PASS (full, 2026-12-17). Phase D: PASS (all 7 screens approved) |
 | Open bugs (critical / high / other) | 0 / 0 / 0 (BUG-006 high, fixed and verified) |
 | Last test run | 2026-12-17: 6i Teams minimised PASS (27 items, 0.7–0.9 s); after scroll tests both chats stayed unread (user); REQ-001 PASS for direct reading (chat stayed unread after 5 reads); BUG-006 fixed, unread chat now detected; 54/54 tests; checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
@@ -28,7 +28,7 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Task | Blocked by | Action needed |
 | --- | --- | --- |
-| Phase 1+ (build) | Phases 1–3 still describe screenshots/OCR; re-plan needs approval | User |
+| B2 App shell | PySide6 not installable offline (RISK-017) | User: get wheels or IT approval, or choose Tkinter |
 
 ## Top risks
 
@@ -41,6 +41,6 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 
 ## Next recommended actions
 
-1. Re-plan build phases 1–3 for direct reading (they still describe screenshots and OCR); needs user approval
-2. T-033: warn when the top of the chat list isn't rendered
-3. Decisions: T-027 urgent keywords, hotkey Ctrl+Alt+K
+1. Unblock B2: PySide6 wheels for Python 3.12 win_amd64 into kizuki/wheels, or IT approval for pip, or choose Tkinter (RISK-017)
+2. Decisions: T-027 urgent keywords, hotkey Ctrl+Alt+K
+3. B3 question matcher can start without PySide6 (pure logic)

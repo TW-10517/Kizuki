@@ -13,3 +13,6 @@
 | 2026-12-17 | phase0 check_6f_structure_probe.py (live, read-only) | Finding | Tree is virtualised: ScrollPattern view 28.5% at 47.6%; 47 rows rendered. One row starts "未読メッセージ 会議チャット …" and was rejected by the parser (BUG-006) |
 | 2026-12-17 | `python -m pytest -q` in app/ | 54 passed | New test for the unread prefix (fails before fix, passes after) |
 | 2026-12-17 | phase0 check_6b_live_reader.py after fix | PASS | 2.19 s, Teams not brought to front, unread_detected 1 (matches the chat the user left unread) |
+| 2026-12-17 | `python -m pytest -q` in app/ | 68 passed | Adds 14 scan-service tests (states, coverage, no false "Nothing new") |
+| 2026-12-17 | `python -m kizuki brief --counts-only` (live) | PASS | ok, 23 chats, 4 teams, 2 unread, coverage ok, 2.72 s |
+| 2026-12-17 | phase0/check_b1_ten_scans.py (live, B1 gate) | PASS | 10/10 ok; unread 2 every scan; Teams never activated; minimised unchanged; 1.25–2.16 s; new items 17, 0, 0, 1, 0… |
