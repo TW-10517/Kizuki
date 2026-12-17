@@ -36,6 +36,7 @@ _UNREAD = [
     re.compile(r"未読(?:メッセージ)?\s*(\d+)"),
     re.compile(r"(\d+)\s*unread", re.I),
 ]
+_UNREAD_PREFIX = re.compile(r"^(?:未読メッセージ|未読|Unread messages?|Unread)\s+", re.I)
 _UNREAD_FLAG = re.compile(r"(?:^|\s)(未読|Unread|新着)(?:\s|$)")
 _BADGE = [  # Teams writes "<team> N バッジ付きチャット数"; accept the reverse order too
     re.compile(r"^(?P<team>.+?)\s+(?P<n>\d+)\s+(?:バッジ付きチャット数|badged chats?)", re.I),
@@ -67,6 +68,11 @@ def _unread(text: str) -> tuple[str, int]:
 def parse_chat_item(name: str) -> Optional[Item]:
     """Turn one chat-list TreeItem name into an Item, or None if it isn't a chat."""
     s = re.sub(r"\s+", " ", (name or "")).strip()
+    # Teams puts the unread label before the chat type: "未読メッセージ 会議チャット ..." (check 6f).
+    m = _UNREAD_PREFIX.match(s)
+    lead_unread = bool(m)
+    if m:
+        s = s[m.end():]
     kind = None
     for word, k in TYPES:
         if s.startswith(word + " "):
@@ -83,6 +89,8 @@ def parse_chat_item(name: str) -> Optional[Item]:
             break
 
     head, unread = _unread(head)
+    if lead_unread:
+        unread = max(unread, 1)
     head, muted = _strip_words(head, MUTED)
     head, _ = _strip_words(head, PRESENCE)
     chat_name = head.strip(" 、,")

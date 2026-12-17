@@ -66,3 +66,15 @@ def test_team_badge_and_non_chat_rows():
 def test_chat_without_messages():
     it = parse_chat_item("チャット New Person")
     assert it.chat == "New Person" and it.preview == ""
+
+
+def test_unread_prefix_before_type_as_teams_writes_it():
+    """Live Teams (2026-12-17, check 6f) puts the unread label first: these rows were dropped."""
+    m = parse_chat_item("未読メッセージ 会議チャット 定例会議 最後のメッセージ Kato: 資料あります 10:41")
+    assert m is not None and m.unread_count == 1 and m.chat == "定例会議"
+    assert m.sender == "Kato" and m.preview == "資料あります" and m.raw_time_text == "10:41"
+    d = parse_chat_item("未読メッセージ チャット Ito 最後のメッセージ hi 9:00")
+    assert d is not None and d.unread_count == 1 and d.is_direct and d.chat == "Ito"
+    e = parse_chat_item("Unread message Chat Ito Last message hi 9:00")
+    assert e is not None and e.unread_count == 1 and e.chat == "Ito"
+    assert parse_chat_item("チャット Ito 最後のメッセージ hi 9:00").unread_count == 0

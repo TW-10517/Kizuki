@@ -36,3 +36,4 @@
 - D-014: design restyled to a familiar Windows 11 look; brand sheet and Briefing redrawn
 - Phase D PASS: all 7 screens approved (T-022–T-030). Next: prove REQ-001, then the full Phase 0 gate before Phase 1 build
 - REQ-001 PASS for direct reading: an unread chat stayed unread after 5 scans (user confirmed). Teams exposes no per-chat unread state; v1 detects new messages by preview change
+- BUG-006 fixed: unread chats ("未読メッセージ" before the type) were dropped; now detected live. Found the chat list is virtualised (RISK-016)

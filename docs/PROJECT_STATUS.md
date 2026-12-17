@@ -10,8 +10,8 @@ As of: 2026-12-17 · Updated by: Claude
 | Implemented, not yet verified | 16 tasks: T-002–T-006 Phase 0 checks not run; T-010–T-019 TESTING (53/53 unit tests pass on the user's PC) |
 | Current phase | Between phases: Phase D PASS; build (Phase 1+) blocked on the Phase 0 open items |
 | Phase gate status | Phase 0: CONDITIONAL PASS (Design only, D-013). Phase D: PASS (all 7 screens approved) |
-| Open bugs (critical / high / other) | 0 / 0 / 0 |
-| Last test run | 2026-12-17: REQ-001 PASS for direct reading (chat stayed unread after 5 reads); no per-chat unread signal (RISK-014); checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
+| Open bugs (critical / high / other) | 0 / 0 / 0 (BUG-006 high, fixed and verified) |
+| Last test run | 2026-12-17: REQ-001 PASS for direct reading (chat stayed unread after 5 reads); BUG-006 fixed, unread chat now detected; 54/54 tests; checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
 
 ## Completed (verified / done)
 
@@ -29,7 +29,7 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Task | Blocked by | Action needed |
 | --- | --- | --- |
-| Phase 1+ (build) | Phase 0 open items: Teams minimised, 21-vs-74 chats, checks 1–2, briefing review | User |
+| Phase 1+ (build) | Phase 0 open items: Teams minimised, virtualised chat list (RISK-016), checks 1–2, briefing review | User |
 | T-002 case D | A colleague must send a message to a chat left open in Teams | User arranges this |
 
 ## Top risks
@@ -45,5 +45,5 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 
 1. User reviews phase0/output/briefing_live.txt (T-019)
 2. Manual checks 1 (cases A–F) and 2 (idle hook), check 4 (Teams preview setting steps for First-run)
-3. Find out why only 21 of 74 chats were read on 2026-12-17 (19 rows offscreen)
+3. Decide how to handle the virtualised chat list (RISK-016)
 4. Record the full Phase 0 gate; if PASS, start Phase 1 build (app shell in PySide6 from the approved screens)
