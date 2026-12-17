@@ -11,7 +11,7 @@ As of: 2026-12-17 · Updated by: Claude
 | Current phase | Between phases: Phase D PASS; build (Phase 1+) blocked on the Phase 0 open items |
 | Phase gate status | Phase 0: CONDITIONAL PASS (Design only, D-013). Phase D: PASS (all 7 screens approved) |
 | Open bugs (critical / high / other) | 0 / 0 / 0 |
-| Last test run | 2026-12-17: checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
+| Last test run | 2026-12-17: REQ-001 PASS for direct reading (chat stayed unread after 5 reads); no per-chat unread signal (RISK-014); checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
 
 ## Completed (verified / done)
 
@@ -29,7 +29,7 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Task | Blocked by | Action needed |
 | --- | --- | --- |
-| Phase 1+ (build) | Phase 0 open items: REQ-001 proof, unread detection, Teams minimised, checks 1–2, briefing review | User |
+| Phase 1+ (build) | Phase 0 open items: Teams minimised, 21-vs-74 chats, checks 1–2, briefing review | User |
 | T-002 case D | A colleague must send a message to a chat left open in Teams | User arranges this |
 
 ## Top risks
@@ -43,7 +43,7 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 
 ## Next recommended actions
 
-1. Prove REQ-001 and unread detection: leave one chat unread, then Claude runs the reader before and after and compares unread counts (RISK-014)
-2. User reviews phase0/output/briefing_live.txt (T-019)
-3. Manual checks 1 (cases A–F) and 2 (idle hook), check 4 (Teams preview setting steps for First-run)
+1. User reviews phase0/output/briefing_live.txt (T-019)
+2. Manual checks 1 (cases A–F) and 2 (idle hook), check 4 (Teams preview setting steps for First-run)
+3. Find out why only 21 of 74 chats were read on 2026-12-17 (19 rows offscreen)
 4. Record the full Phase 0 gate; if PASS, start Phase 1 build (app shell in PySide6 from the approved screens)

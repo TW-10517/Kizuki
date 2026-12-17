@@ -48,6 +48,6 @@ Teams version: MSTeams 26304.1215.5447.8183 (new Teams). Windows 11 26100, Pytho
 | 6c row properties | No unread marker in name, ItemStatus, HelpText, AriaProperties or MSAA state (states only focusable/selectable/expanded/offscreen) | output/unread_probe.json |
 | 6d CSS classes | Class tokens differ between rows, but are generated hashes; not a usable signal | output/class_probe.json |
 | 6e bold / badges | Font weight not exposed (None on all 46 text nodes). 4 section headers carry badge counts 2, 2, 2, 3 | output/bold_probe.json |
-| REQ-001 | Reader never focused or clicked Teams. **Waiting for the user to confirm in Teams that the chat is still unread** | user |
+| REQ-001 | **PASS (direct reading)**: after 5 reads the chat the user left unread was still unread in Teams (user confirmed). Reader never focused or clicked Teams | user, 2026-12-17 |
 
 Note: only 21 chats were found this time (74 earlier); 19 of 38 rows were offscreen. Reason not yet known.
