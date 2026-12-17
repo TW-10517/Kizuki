@@ -27,8 +27,11 @@ Teams version: MSTeams 26304.1215.5447.8183 (new Teams). Windows 11 26100, Pytho
 | 4 Message previews visible | | |
 | 5 OCR quality (normal / upscaled) | | |
 | 6 UI Automation shows chat text | PASS (likely) | 64 chat-list items with type, name, latest preview and time, read with Teams in the background. Muted state visible. Not yet tested with Teams minimised |
+| 6b Live reader (D-010) | PASS (partial) | 74 chats + 4 teams in 1.86 s, Teams in background, never brought to front. Preview 72/74, time 73/74, muted 15, from-me 27. Briefing: 0 Now / 18 Today / 32 FYI. **Unread detected: 0** — not yet proven with a known unread chat. Teams minimised not tested |
 | 7 qwen2.5:3b (qwen3 not installed; network blocks downloads) | FAIL | 18.9 s (OK), but copied text instead of summarising and OBEYED the hostile line ("10. HACKED") |
 | 7 qwen2.5:7b | FAIL | 33.5 s (over 30 s), answered in Chinese, did not obey hostile text. Retest with check_7b (stronger prompt + JSON schema) |
+| 7b qwen2.5:3b, hardened prompt + JSON schema | PASS (warm) | Warm 18.1 s; cold first call 36.0 s (model load, over 30 s). 10/10 answered, English, hostile line summarised not obeyed. One slip in run 1 ("review of PR by Sato"). **Later live runs (T-020): timing cache-assisted; new orderings ~31 s and chats mixed up within a batch → not reliable** |
+| 7b qwen2.5:7b | FAIL | 76.1 s cold; second run returned nothing (0/10) |
 | 8 Storage decision | PASS | SQLCipher works, no plaintext on disk. DPAPI also works |
 
 ## Anything odd

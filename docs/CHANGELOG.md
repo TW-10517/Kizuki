@@ -26,3 +26,8 @@
 - BUG-005 fixed (muted label and team badge order)
 - 48/48 unit tests pass
 - Added phase0/check_6b_live_reader.py and run_reader_test.bat
+- Git repo set up: github.com/TW-10517/Kizuki (main)
+- Check 7b run looked like a PASS for qwen2.5:3b (D-011); live T-020 runs then showed cache-assisted timing and chat mix-ups, so T-008 is back to NEEDS REVIEW
+- app/ai.py: verified prompt ported from check_7b, keep_alive + warm_up, batches of 5 (52/52 tests)
+- Check 6b run: live reading works with Teams in the background; unread detection unproven
+- Next task: user decides how to handle AI summaries (T-008); user reviews briefing_live.txt and runs manual checks 1–2

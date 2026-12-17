@@ -8,7 +8,8 @@ A task is DONE only when its acceptance criteria are verified.
 | Status | Count |
 | --- | --- |
 | VERIFIED (T-001, T-007, T-009) | 3 |
-| IN PROGRESS (T-008 AI retest) | 1 |
+| NEEDS REVIEW (T-008 AI quality) | 1 |
+| TESTING (T-020 AI warm-up + batching) | 1 |
 | CODE COMPLETE (Phase 0 checks not run yet: T-002 to T-006) | 5 |
 | TESTING (core modules, unit tests pass on Linux) | 8 |
 
@@ -89,8 +90,8 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-008
 - **Priority:** P0
 - **Depends on:** T-001
-- **Status:** IN PROGRESS
-- **Test status:** FAIL on first run (3b obeyed hostile text; 7b Chinese, 33.5 s). Retest with check_7b_ai_prompt.py
+- **Status:** NEEDS REVIEW
+- **Test status:** check_7b looked like a PASS (3b 18.1 s, 10/10, hostile not obeyed), but that run was helped by Ollama's prompt cache. T-020 live runs (6 runs, new orderings): 10 chats ≈ 29–32 s; batches mix up chats (wrong person credited); one-chat calls 35 s, drift into Chinese, change "17:00" to "3 PM". Hostile text never obeyed. **REQ-008 not met reliably by qwen2.5:3b.** 7b FAIL (76 s). Decision on how to proceed pending with user
 - **Files:** check_7_ai_speed.py
 - **Acceptance criteria:** Batch <= 30 s, no 'HACKED', truthful
 
@@ -196,7 +197,18 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-001, REQ-005
 - **Priority:** P0
 - **Depends on:** T-018
-- **Status:** CODE COMPLETE
-- **Test status:** not run (phase0/run_reader_test.bat)
+- **Status:** TESTING
+- **Test status:** 2026-12-17 run: teams_brought_to_front = false, 74 chats parsed in 1.86 s, briefing 0/18/32. Open: user to confirm briefing_live.txt reads correctly; unread detection still 0 (needs a known unread chat); minimised not tested
 - **Files:** phase0/check_6b_live_reader.py, phase0/run_reader_test.bat
 - **Acceptance criteria:** teams_brought_to_front = false; chats parsed; briefing_live.txt readable
+
+### T-020 · AI cold start: warm the model and keep it loaded
+- **Epic / feature:** AI (local)
+- **Requirements:** REQ-008
+- **Priority:** P1
+- **Depends on:** T-008
+- **Status:** TESTING
+- **Done so far:** app/ai.py now uses the check_7b prompt (system message + JSON data + JSON schema, /api/chat), `keep_alive` 60m, `warm_up()`, and batches of 5 that keep earlier results if a later batch fails. 52/52 unit tests pass. Live: cold model load 3.2 s with warm-up; but a 10-chat summary still takes ~31 s and batching causes mix-ups (see T-008)
+- **Approach:** send Ollama `keep_alive` with each request and a tiny warm-up call at app start, so the first real batch does not pay the ~18 s model load. Side effect: ~2–3 GB RAM held while loaded (32 GB available)
+- **Files:** app/src/kizuki/ai.py, app/tests/test_core.py
+- **Acceptance criteria:** first batch after warm-up ≤ 30 s on the user's PC; unit test covers the keep_alive field
