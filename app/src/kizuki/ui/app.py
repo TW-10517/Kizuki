@@ -22,6 +22,8 @@ from .hotkey import DEFAULT as DEFAULT_HOTKEY, GlobalHotkey
 from .detail import DetailPanel
 from .people_view import PeoplePage
 from .settings_view import SettingsPage
+from .ask_view import AnswerPanel, AskBox
+from .highlight import Highlight
 from .views import BriefingView, ScanOverlay, label
 from .worker import ScanWorker
 
@@ -56,6 +58,7 @@ def logo_icon(size: int = 64, dot: bool = False) -> QIcon:
 
 class MainWindow(QMainWindow):
     scan_requested = Signal()
+    locate_requested = Signal(object)    # Item: find its Teams row on the scan thread
     scan_done = Signal(object, object)   # ScanResult, Briefing or None
 
     def __init__(self, store_factory, cfg: RuleConfig, demo=None):
@@ -91,6 +94,10 @@ class MainWindow(QMainWindow):
         self.status.setStyleSheet("font-size:13px; color:#616161;")
         b.addWidget(self.status)
         b.addStretch(1)
+        self.ask_box = AskBox()
+        self.ask_box.returnPressed.connect(lambda: self.ask(self.ask_box.text()))
+        b.addWidget(self.ask_box)
+        b.addSpacing(8)
         self.brief_btn = QPushButton("Brief me")
         self.brief_btn.setObjectName("primary")
         self.brief_btn.setToolTip("Read the Teams chat list now")
@@ -118,6 +125,15 @@ class MainWindow(QMainWindow):
         self.detail.toggle_vip.connect(self._toggle_vip)
         self.detail.ignore.connect(self._ignore)
         self._store = None
+        self.answer = AnswerPanel()
+        bl = self.briefing.layout()
+        bl.insertWidget(bl.indexOf(self.briefing.row), self.answer)
+        self.answer.ask.connect(self.ask)
+        self.answer.show_in_teams.connect(self.show_in_teams)
+        self.answer.open_in_kizuki.connect(self._open_pair)
+        self.highlight = Highlight()
+        from PySide6.QtGui import QKeySequence, QShortcut
+        QShortcut(QKeySequence("Esc"), self, activated=self.highlight.hide)
         self.people = PeoplePage(self.store)
         self.settings = SettingsPage(self)
         self.pages.addWidget(self.briefing)
@@ -198,6 +214,42 @@ class MainWindow(QMainWindow):
         self.status.setText("· All data cleared")
         return removed
 
+    # ---- Ask and point (B3, D-016)
+    def ask(self, question: str):
+        import copy
+        from ..prefs import load_rule_config
+        question = (question or "").strip()
+        if not question:
+            return
+        self.ask_box.setText(question)
+        self.show_window()
+        self.rail_buttons["Briefing"].click()
+        r = self.last[0] if self.last else None
+        items = r.items if r is not None and r.state == "ok" else None
+        cfg = load_rule_config(self.store(), base=copy.deepcopy(self.cfg))
+        freq = self.last[1].freq if self.last and self.last[1] else None
+        self.answer.show_answer(question, items, cfg, freq, r.chats_read if r else None,
+                                r.coverage_ok if r else True)
+
+    def show_in_teams(self, item):
+        self._ensure_worker()
+        self.answer.set_note("Looking for it in Teams…")
+        self.locate_requested.emit(item)
+
+    def _located(self, item, loc):
+        if loc.state == "visible":
+            self.highlight.point_at(loc.rect, loc.message)
+            self.answer.set_note("Highlighted in Teams for 6 seconds. Kizuki doesn't click it for you.")
+        else:
+            self.answer.set_note(loc.message)
+
+    def _open_pair(self, pair):
+        from types import SimpleNamespace
+        it, r = pair
+        entry = next((c.entry for c in self.briefing.cards if c.entry.item is it), None) or \
+            SimpleNamespace(item=it, ranking=r)
+        self.open_item(entry)
+
     def open_item(self, entry):
         self.briefing.select(entry)
         freq = self.last[1].freq if self.last and self.last[1] else None
@@ -238,6 +290,8 @@ class MainWindow(QMainWindow):
         self.worker.stage.connect(self.overlay.set_stage)
         self.worker.finished.connect(self._done)
         self.worker.failed.connect(self._failed)
+        self.locate_requested.connect(self.worker.locate)
+        self.worker.located.connect(self._located)
         self.thread.start()
 
     def brief(self) -> None:
@@ -397,6 +451,7 @@ def run(argv=None) -> int:
     ap.add_argument("--demo", action="store_true", help="made-up data, no Teams")
     ap.add_argument("--name", action="append")
     ap.add_argument("--screenshot", help="demo only: save the window to this PNG and exit")
+    ap.add_argument("--ask", help="demo screenshot: ask this question")
     ap.add_argument("--page", default="briefing", choices=["briefing", "people", "settings"], help="demo screenshot page")
     args = ap.parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1])
@@ -411,6 +466,7 @@ def run(argv=None) -> int:
         seed = Store(demo_db)
         add_to_list(seed, "vips", "田中 花子")
         add_to_list(seed, "ignore", "Bot Notifier")
+        add_to_list(seed, "display_names", "Gokul")
         demo_history(seed)
         seed.close()
         factory = lambda: Store(demo_db)
@@ -442,11 +498,20 @@ def run(argv=None) -> int:
             app.quit()
 
         def open_first():
-            if args.page != "briefing":
+            if args.ask:
+                win.ask(args.ask)
+            elif args.page != "briefing":
                 win.rail_buttons[args.page.capitalize()].click()
             elif win.briefing.cards:
                 win.open_item(win.briefing.cards[0].entry)
+
+        def show_first():
+            if args.ask and win.answer.isVisible():
+                btns = [b for b in win.answer.findChildren(QPushButton) if b.text() == "Show in Teams"]
+                if btns:
+                    btns[0].click()
         win.brief()
+        QTimer.singleShot(1600, show_first)
         QTimer.singleShot(1200, open_first)
         QTimer.singleShot(2200, snap)
     code = app.exec()

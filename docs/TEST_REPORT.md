@@ -28,3 +28,6 @@
 | 2026-12-17 | `python -m pytest -q` in app/ | 109 passed | Adds hotkey parsing, retention, pause, Settings page tests |
 | 2026-12-17 | Live hotkey change script (work PC) | PASS | Ctrl+Alt+B → Ctrl+Shift+Space ok; Ctrl+Alt+K refused, previous kept; back to Ctrl+Alt+B saved; pause/resume |
 | 2026-12-17 | `kizuki app --demo --page settings --screenshot` | PASS (partial) | Matches screen 6 except Theme and App language (not built) |
+| 2026-12-17 | `python -m pytest -q` in app/ | 114 passed | Adds 5 point tests |
+| 2026-12-17 | `kizuki app --demo --ask "What needs me?" --screenshot` | PASS | Answer panel with Show in Teams / Open in Kizuki and the honest "lower in the list" note |
+| 2026-12-17 | phase0/check_b3_point.py (live, counts only) | PASS | 23/23 chats located: 6 visible, 3 above, 14 below, 0 not found; Teams state unchanged |

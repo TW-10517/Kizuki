@@ -16,7 +16,8 @@ from ..scan import ScanResult, scan
 
 class ScanWorker(QObject):
     stage = Signal(int, int)            # step (1 found Teams, 2 reading, 3 sorting), chats so far
-    finished = Signal(object, object)   # ScanResult, Briefing or None
+    finished = Signal(object, object)      # ScanResult, Briefing or None
+    located = Signal(object, object)       # item, point.Located
     failed = Signal(str)
 
     def __init__(self, store_factory, cfg: RuleConfig, demo=None):
@@ -70,3 +71,22 @@ class ScanWorker(QObject):
                 self.finished.emit(result, briefing)
         except Exception as e:  # never crash the app on a scan
             self.failed.emit(f"{type(e).__name__}: {e}")
+
+
+    def locate(self, item) -> None:
+        """Find item's row in Teams for Show in Teams. Same thread as scans (COM rule, BUG-008)."""
+        from ..point import Located, find_in_teams
+        try:
+            if self._demo is not None:
+                self.located.emit(item, Located("below", rows_away=3, name=item.sender or item.chat))
+                return
+            if not self._com_ready:
+                try:
+                    import pythoncom
+                    pythoncom.CoInitialize()
+                except Exception:
+                    pass
+                self._com_ready = True
+            self.located.emit(item, find_in_teams(item))
+        except Exception as e:
+            self.located.emit(item, Located("not_found", name=f"{item.sender or item.chat} ({type(e).__name__})"))

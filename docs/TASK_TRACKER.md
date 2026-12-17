@@ -359,6 +359,16 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Acceptance criteria:** hotkey changeable and saved; @mention names, pause, retention saved; Clear all data asks first and deletes the database; Teams check shows the last scan state
 - **Not built:** Theme (System/Light/Dark) and App language (English/日本語) from the approved design: waiting on user decision
 
+### T-040 · B3: Ask and point in the app
+- **Requirements:** REQ-012
+- **Priority:** P1
+- **Depends on:** T-035, T-036
+- **Status:** TESTING
+- **Files:** app/src/kizuki/point.py, ui/ask_view.py, ui/highlight.py, ui/worker.py (locate on the scan thread), ui/app.py (Ask box in the command bar); tests/test_point.py; phase0/check_b3_point.py
+- **Test status:** 5 point tests (visible by exact text, fallback by chat name, rows above/below, not found, honest messages). Demo screenshot of the answer panel. Live (counts only): 23/23 chats located (6 visible, 3 above, 14 below), Teams front/minimised state unchanged. Highlight not yet seen by the user on real Teams
+- **Acceptance criteria:** ≥18 of 20 real questions answered right (user); Show in Teams draws a click-through box on the right row, or says honestly where it is; Teams never clicked, focused, scrolled or raised
+- **Differs from design:** Ask is a box in Kizuki's command bar (the hotkey stays Brief me); Esc hides the highlight only while Kizuki has focus (a global Esc would take Esc away from other apps)
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1
