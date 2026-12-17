@@ -66,3 +66,6 @@ Inconclusive: needs a controlled run with another window in front and Teams unto
 | 4 (straight after 3) | 71 | 1 | 10.2 s | Yes | Teams already in front (from run 3) |
 
 **Result: FAIL vs D-010.** ScrollPattern.SetScrollPercent on the Teams chat list activates the Teams window (runs 1 and 3, both with another window in front first). Scrolling is not allowed: bringing Teams forward can mark the open chat read (RISK-001). v1 reads only the rows Teams has rendered (RISK-016).
+
+### Check 6h: row positions for "Ask and point" (T-031), 2026-12-17
+PASS. Bounding rectangles readable (rows 351×70 px). Only 3 of 72 rendered chat rows were inside Teams' visible area, so the design treats "further down the list" as the normal case. Teams not brought to front.

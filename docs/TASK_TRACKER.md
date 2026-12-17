@@ -280,6 +280,20 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Test status:** approved by user 2026-12-17 (hotkey Ctrl+Alt+K still a proposal)
 - **Acceptance criteria:** user approves. Settings: hotkey (proposed Ctrl+Alt+K), theme, language, @mention names, Pause, Teams check (replaces "Re-calibrate", D-010), retention days, data folder, Clear all data. Tray: Now count, last scan, Brief me, Open, Pause, Settings, Quit
 
+### T-031 · Probe: can Kizuki locate a Teams row on screen?
+- **Requirements:** REQ-012
+- **Priority:** P1
+- **Status:** VERIFIED
+- **Test status:** check 6h 2026-12-17: rows 351×70 px; 3 of 72 rendered rows in Teams' visible area; Teams not brought to front
+- **Acceptance criteria:** read-only check reads each rendered row's bounding rectangle and IsOffscreen; on-screen rows have sensible rectangles inside the Teams window; Teams not brought to front
+
+### T-032 · Design: Ask panel and on-screen highlight
+- **Requirements:** REQ-012
+- **Priority:** P1
+- **Depends on:** T-031
+- **Status:** NEEDS REVIEW (user approval)
+- **Acceptance criteria:** user approves the Ask panel (question box, answers, "Show in Teams"), the highlight over a Teams row, and the off-screen case
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1

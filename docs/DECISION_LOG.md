@@ -23,3 +23,10 @@
 - **Decision:** v1 never scrolls the list. It reads only rendered rows. The briefing and the "Nothing new" state say how many chats were read, so a partial read is never shown as complete (REQ-011).
 - **Consequence:** chats far down the list can be missed. Chats with new messages move to the top of their section, which is usually rendered, but this is not guaranteed.
 - **Approved by:** user chose to test scrolling; result applied per D-010.
+
+## D-016 · Add "Ask and point", modelled on OpenAI Skydive (2026-12-17)
+- **Context:** the user wants Kizuki's Teams feature to work like Skydive (OpenAI, 2026-12-14): an on-demand assistant you ask in text or voice that answers and draws annotations on screen. Skydive itself also clicks and types in apps and streams the screen to the cloud.
+- **Decision (user chose "Ask and point"):** keep the on-demand ask/answer and on-screen highlight. Drop the parts that break D-010 and the hard rules: no clicking, typing or opening chats in Teams, no screen streaming, no cloud AI.
+- **How:** answers come from the rules engine over the chat-list items (D-012, no AI in v1). The highlight is a transparent, click-through, always-on-top Kizuki window placed over the row's UI Automation bounding rectangle. Teams is never touched.
+- **Voice:** text first. Offline Windows speech input is a later option, to be checked separately (must not use a cloud speech service).
+- **Scope change:** approved by the user 2026-12-17. Adds REQ-012, T-031, T-032.
