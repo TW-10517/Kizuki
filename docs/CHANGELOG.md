@@ -55,3 +55,4 @@
 - D-021: v1 ships as a folder; Setup.cmd (offline install into app\.venv), Kizuki.cmd prefers app\.venv
 - D-022: 今すぐ added to default urgent keywords (T-027 done)
 - docs: USER_GUIDE.md, rollback and recovery steps in RELEASE_CHECKLIST.md, README brought up to date (no more Activity feed / Phase 0 wording)
+- BUG-010 closed (user minimised Teams); BUG-011 fixed: Show in Teams moves Kizuki's own window aside; RISK-020 logged

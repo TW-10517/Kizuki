@@ -36,3 +36,6 @@
 | 2026-12-17 | `Setup.cmd` (offline) then demo in app\.venv | PASS | 7 packages from wheels\, no internet; pythoncom, pywinauto, PySide6, rapidfuzz import; demo window rendered |
 | 2026-12-17 | `python -m pytest -q` in app/ | 123 passed | Adds 今すぐ default test (D-022); People tests use 早めに as the custom keyword |
 | 2026-12-17 | phase0/check_b4_e2e.py (live, counts only, temp database) | PARTIAL | Scan ok, 48 chats, coverage ok, 0 now / 16 today / 23 FYI. Ask: What needs me? 16 (= Now+Today), urgent today 0, Unread 8, 今日の未読 8, 確認 3, 至急 0. Show in Teams: Teams was minimised, so no highlight. Teams front → not front, not minimised → minimised (BUG-010, cause unknown). No errors |
+| 2026-12-17 | check_b4_e2e.py rerun (Teams restored) | FAIL → fixed → PASS | Harness ran its finish step on the scan thread and deadlocked (script bug). Then on-screen rows came back "covered" by Kizuki's own window (BUG-011). After fix: below, above, visible + Kizuki moved aside, highlight shown, Teams state unchanged. 1 of 4 runs hung at exit (RISK-020) |
+| 2026-12-17 | check_b4_e2e.py ×2 (Teams minimised by user) | PASS | All candidates "minimised", no highlight, Teams state unchanged, clean exit |
+| 2026-12-17 | `python -m pytest -q` in app/ | 123 passed | After BUG-011 fix |

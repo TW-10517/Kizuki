@@ -238,6 +238,8 @@ class MainWindow(QMainWindow):
 
     def _located(self, item, loc):
         if loc.state == "visible":
+            if loc.kizuki_on_top:   # Kizuki's own window is in the way: move it, never Teams
+                self.showMinimized()
             self.highlight.point_at(loc.rect, loc.message)
             self.answer.set_note("Highlighted in Teams for 6 seconds. Kizuki doesn't click it for you.")
         else:

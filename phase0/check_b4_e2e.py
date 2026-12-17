@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app" / "src"))
-from PySide6.QtCore import QTimer  # noqa: E402
+from PySide6.QtCore import QObject, QTimer, Slot  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from kizuki.ask import answer  # noqa: E402
@@ -40,24 +40,47 @@ def after_scan(result, briefing):
     cfg = load_rule_config(win.store(), base=RuleConfig())
     pairs = ranked_pairs(result.items, cfg, briefing.freq if briefing else None)
     out["questions"] = {}
-    first = None
     for q in QS:
         a = answer(q, pairs, __import__("datetime").datetime.now(), result.chats_read, result.coverage_ok, cfg)
         out["questions"][q] = len(a.matches)
-        first = first or next((m.item for m in a.matches if m.item.source == "chat"), None)
-    if first is None:
-        finish()
+        for m in a.matches:
+            if m.item.source == "chat" and m.item not in candidates:
+                candidates.append(m.item)
+    del candidates[8:]
+    out["point_states"] = []
+    win.worker.located.connect(recv.located)   # QObject slot on the main thread: queued, never on the scan thread
+    next_candidate()
+
+
+candidates = []
+
+
+def next_candidate():
+    if not candidates:
+        QTimer.singleShot(500, finish)
         return
-    win.worker.located.connect(lambda item, loc: located(loc))
-    win.show_in_teams(first)
+    win.show_in_teams(candidates.pop(0))
 
 
-def located(loc):
-    out["point"] = {"state": loc.state, "rows_away": loc.rows_away, "highlight_shown": win.highlight.isVisible()}
-    QTimer.singleShot(2500, finish)
+class Receiver(QObject):
+    @Slot(object, object)
+    def located(self, item, loc):
+        out["point_states"].append(loc.state + ("+kizuki_moved" if loc.kizuki_on_top else ""))
+        if loc.state == "visible":
+            out["highlight_shown"] = win.highlight.isVisible()
+            QTimer.singleShot(2500, finish)
+        else:
+            next_candidate()
+
+
+recv = Receiver()
+done = []
 
 
 def finish():
+    if done:
+        return
+    done.append(1)
     out["teams_after"] = state()
     out["teams_state_unchanged"] = out["teams_before"] == out["teams_after"]
     print(json.dumps(out, ensure_ascii=False))

@@ -20,6 +20,7 @@ class Located:
     rect: Optional[Rect] = None
     rows_away: int = 0
     name: str = ""
+    kizuki_on_top: bool = False    # only Kizuki's own window covers the row: Kizuki gets out of the way
 
     @property
     def message(self) -> str:
@@ -64,6 +65,16 @@ def locate(item: Item, rows: list[tuple[str, Rect]], view: Rect) -> Located:
     return Located("below", rows_away=max(1, round((b - view[3]) / h)), name=label)
 
 
+def is_own_window(hwnd) -> bool:  # pragma: no cover - Windows only
+    """Is hwnd one of Kizuki's own windows (same process)?"""
+    import ctypes
+    import ctypes.wintypes
+    import os
+    pid = ctypes.wintypes.DWORD()
+    ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return pid.value == os.getpid()
+
+
 def find_in_teams(item: Item, window=None) -> Located:  # pragma: no cover - needs Teams
     import ctypes
     import ctypes.wintypes
@@ -91,5 +102,8 @@ def find_in_teams(item: Item, window=None) -> Located:  # pragma: no cover - nee
         pt = ctypes.wintypes.POINT((l + r) // 2, (t + b) // 2)
         under = u.GetAncestor(u.WindowFromPoint(pt), 2)   # GA_ROOT
         if under != hwnd:
-            return Located("covered", name=found.name)
+            if is_own_window(under):
+                found.kizuki_on_top = True
+            else:
+                return Located("covered", name=found.name)
     return found

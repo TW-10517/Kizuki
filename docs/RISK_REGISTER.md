@@ -21,3 +21,4 @@
 | RISK-017 | PySide6 not installable offline: **resolved 2026-12-17** (PySide6-Essentials 6.12.1 + shiboken6 from pip's cache of pypi.org into kizuki/wheels, installed offline) | — | — | Closed | Claude |
 | RISK-018 | First UI Automation read after Teams has been idle can take ~30 s (seen once, 2026-12-17; others 1.8–4.2 s) | Medium | Medium (Ask answer late vs REQ-012 ≤3 s) | App answers Ask from the latest scan and refreshes in the background; measure in B2 | Claude |
 | RISK-019 | Ctrl+Alt+K already registered by another app on the work PC: **resolved** by D-019 (Ctrl+Alt+B, registered and tested) | — | — | Closed; Settings will show when a hotkey can't be registered | Claude |
+| RISK-020 | App may hang on exit occasionally (seen 1 of 4 live e2e runs after a highlight; not reproduced) | Low–Medium | Low (quit needs a second try or Task Manager) | Watch during user acceptance; capture a stack dump if it happens again | Claude |
