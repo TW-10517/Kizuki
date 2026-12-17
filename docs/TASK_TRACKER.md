@@ -246,10 +246,24 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Requirements:** REQ-007
 - **Priority:** P1
 - **Depends on:** T-023
-- **Status:** NEEDS REVIEW (user approval)
+- **Status:** DONE
+- **Test status:** approved by user 2026-12-17
 - **Acceptance criteria:** user approves; shows latest message, unseen-unread note, score breakdown from the real rule points (rules.py), approx. frequency, correct priority (suggests a rule change), VIP / ignore, mark handled, raw chat-list text
 
-### T-024 · Remaining screens in design order: People & channels · scan overlay + error states · Settings + tray · First-run setup
+### T-026 · Screen 5: People & channels
+- **Requirements:** REQ-007
+- **Priority:** P1
+- **Depends on:** T-025
+- **Status:** NEEDS REVIEW (user approval)
+- **Acceptance criteria:** user approves; approx. counts per person and per chat/channel (7 days / today), VIP, ignore, urgent and request keywords, rule points and thresholds as in rules.py, test rules on recent items
+
+### T-027 · Decide default urgent keywords (e.g. add 今すぐ, 大至急, 至急対応)
+- **Requirements:** REQ-007
+- **Priority:** P2
+- **Status:** BACKLOG (user decision)
+- **Note:** found while designing T-026: rules.py urgent defaults are 至急, 急ぎ, urgent, asap; 今すぐ is not included, so "今すぐ…？" in a 1:1 scores 35 (Today)
+
+### T-024 · Remaining screens in design order: scan overlay + error states · Settings + tray · First-run setup
 - **Priority:** P1
 - **Depends on:** T-023 approved
 - **Status:** BACKLOG
