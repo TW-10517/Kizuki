@@ -43,3 +43,4 @@
 - D-017: retired screenshot-era checks 1, 2, 4, 5 (T-002, T-003, T-005, T-006 REJECTED)
 - Phase 0 gate CONDITIONAL PASS: REQ-001/002 met for direct reading; T-004, T-019 verified; coverage check 6j; T-033 added
 - D-018 re-plan approved. B1 Reader service built (scan.py, `python -m kizuki brief`), T-033 coverage warning; B1 gate PASS (10 live scans)
+- B3 question matcher (ask.py) and `python -m kizuki ask`; BUG-007 fixed (from-me chats under "needs me"); RISK-018 logged

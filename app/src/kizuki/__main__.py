@@ -1,4 +1,5 @@
-"""Command line: `python -m kizuki brief` runs one read-only scan and prints the briefing.
+"""Command line: `python -m kizuki brief` runs one read-only scan and prints the briefing;
+`python -m kizuki ask "田中さんから何か来てる？"` answers a question from the chat list (REQ-012).
 
 `--counts-only` prints numbers and the state only, never names or message text
 (used when someone other than the user runs it, e.g. during testing).
@@ -53,6 +54,32 @@ def brief(args) -> int:
     return 0 if result.state == "ok" else 2
 
 
+def ask(args) -> int:
+    from .ask import answer
+    from .rules import rank
+    from .scan import MESSAGES
+    t0 = time.monotonic()
+    result = scan()
+    if result.state != "ok":
+        title, what = MESSAGES[result.state]
+        print(json.dumps({"state": result.state}) if args.counts_only else f"{title}\n{what}")
+        return 2
+    cfg = RuleConfig(display_names=args.name or [])
+    now = datetime.now()
+    from .parser import detect_new
+    items = detect_new(result.items, {}, now)
+    pairs = [(i, rank(i, cfg)) for i in items]
+    a = answer(args.question, pairs, now, chats_read=result.chats_read,
+               coverage_ok=result.coverage_ok, cfg=cfg)
+    if args.counts_only:
+        print(json.dumps({"state": "ok", "intent": a.query.intent, "has_who": bool(a.query.who),
+                          "has_about": bool(a.query.about), "matches": len(a.matches),
+                          "chats": result.chats_read, "s": round(time.monotonic() - t0, 2)}))
+    else:
+        print(a.text)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="kizuki")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -60,8 +87,12 @@ def main(argv=None) -> int:
     b.add_argument("--db", default=str(default_db()))
     b.add_argument("--name", action="append", help="your name as colleagues write it (for @mentions)")
     b.add_argument("--counts-only", action="store_true", help="print numbers only, no names or text")
+    a = sub.add_parser("ask", help="answer a question about Teams from the chat list")
+    a.add_argument("question")
+    a.add_argument("--name", action="append", help="your name as colleagues write it (for @mentions)")
+    a.add_argument("--counts-only", action="store_true", help="print numbers only, no names or text")
     args = p.parse_args(argv)
-    return brief(args)
+    return brief(args) if args.cmd == "brief" else ask(args)
 
 
 if __name__ == "__main__":

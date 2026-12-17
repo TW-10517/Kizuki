@@ -312,6 +312,15 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Test status:** 68/68 unit tests; B1 gate 10 live scans 2026-12-17: all ok, unread stable (2), Teams never activated, minimised state unchanged, 1.25–2.16 s
 - **Acceptance criteria:** scan() returns items, coverage and one of 7 states; `python -m kizuki brief` prints the briefing (`--counts-only` for testing); never a false "Nothing new"; 10 live scans without disturbing Teams
 
+### T-035 · B3 question matcher and `kizuki ask`
+- **Requirements:** REQ-012
+- **Priority:** P1
+- **Depends on:** T-034
+- **Status:** TESTING
+- **Files:** app/src/kizuki/ask.py, app/src/kizuki/__main__.py, app/tests/test_ask.py
+- **Test status:** 24 unit tests (11 question shapes JP/EN; names, keywords, needs me, urgent, unread, today; from-me; hostile text; partial coverage). Live counts-only: needs me 7 (= briefing), unread 6, today 13, 1.8–3.7 s (one cold run 31 s, RISK-018)
+- **Acceptance criteria:** ≥18 of 20 sample questions answered right **on the user's real chats** (user judges; Claude can't see names); answer ≤3 s from the latest scan
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1

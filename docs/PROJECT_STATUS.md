@@ -6,8 +6,8 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Measure | Value |
 | --- | --- |
-| Verified completion | 63% (17 of 27 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
-| Implemented, not yet verified | 16 tasks: T-002–T-006 Phase 0 checks not run; T-010–T-019 TESTING (53/53 unit tests pass on the user's PC) |
+| Verified completion | 61% (17 of 28 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
+| Implemented, not yet verified | 11 tasks: T-010–T-018 TESTING (core modules); T-035 TESTING (question matcher, needs the user's 20-question check); 92/92 unit tests |
 | Current phase | B1 Reader service PASS. Next: B2 App shell (blocked on PySide6, RISK-017) |
 | Phase gate status | Phase 0: CONDITIONAL PASS (full, 2026-12-17). Phase D: PASS (all 7 screens approved) |
 | Open bugs (critical / high / other) | 0 / 0 / 0 (BUG-006 high, fixed and verified) |
@@ -43,4 +43,4 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 
 1. Unblock B2: PySide6 wheels for Python 3.12 win_amd64 into kizuki/wheels, or IT approval for pip, or choose Tkinter (RISK-017)
 2. Decisions: T-027 urgent keywords, hotkey Ctrl+Alt+K
-3. B3 question matcher can start without PySide6 (pure logic)
+3. User: try `python -m kizuki ask` with ~20 real questions and say how many were right (T-035)

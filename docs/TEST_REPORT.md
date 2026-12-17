@@ -16,3 +16,5 @@
 | 2026-12-17 | `python -m pytest -q` in app/ | 68 passed | Adds 14 scan-service tests (states, coverage, no false "Nothing new") |
 | 2026-12-17 | `python -m kizuki brief --counts-only` (live) | PASS | ok, 23 chats, 4 teams, 2 unread, coverage ok, 2.72 s |
 | 2026-12-17 | phase0/check_b1_ten_scans.py (live, B1 gate) | PASS | 10/10 ok; unread 2 every scan; Teams never activated; minimised unchanged; 1.25–2.16 s; new items 17, 0, 0, 1, 0… |
+| 2026-12-17 | `python -m pytest -q` in app/ | 92 passed | Adds 24 question-matcher tests (T-035), including BUG-007 regression |
+| 2026-12-17 | `python -m kizuki ask "<q>" --counts-only` (live) | PASS (counts) | needs me 7, unread 6, today 13, 見積 0; 1.8–4.2 s; one first run 31 s (RISK-018). Correctness of answers needs the user |
