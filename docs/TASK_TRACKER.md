@@ -222,3 +222,26 @@ A task is DONE only when its acceptance criteria are verified.
 - **Test status:** test_pipeline_rules_only_v1_has_no_ai_note passes; 53/53 (2026-12-17, user's PC)
 - **Files:** app/src/kizuki/pipeline.py, app/tests/test_core.py
 - **Acceptance criteria:** with engine=None no AI request is made, the briefing shows raw previews and no AI warning, and the scan is logged as rules-only
+
+## Phase D · Design (D-013)
+
+Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only). Screens follow Plan v3 → Screens, adjusted for D-010 (scan = reading the chat list, no capture/OCR) and D-012 (raw previews, no AI summaries).
+
+### T-022 · Brand and icons: logo, app icon set, 3 tray states, colour and type sheet
+- **Requirements:** Plan v3 Brand
+- **Priority:** P1
+- **Status:** NEEDS REVIEW (user approval)
+- **Acceptance criteria:** user approves the brand sheet
+
+### T-023 · Screen 3: Briefing (home)
+- **Requirements:** REQ-007, REQ-011
+- **Priority:** P1
+- **Depends on:** T-022
+- **Status:** NEEDS REVIEW (user approval)
+- **Acceptance criteria:** user approves; shows Now/Today/FYI, raw previews, reason tags, "+N unread not seen", Brief me, Copy as text, Mark as handled
+
+### T-024 · Remaining screens in design order: Item detail · People & channels · scan overlay + error states · Settings + tray · First-run setup
+- **Priority:** P1
+- **Depends on:** T-023 approved
+- **Status:** BACKLOG
+

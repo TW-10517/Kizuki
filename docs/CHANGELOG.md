@@ -32,3 +32,4 @@
 - Check 6b run: live reading works with Teams in the background; unread detection unproven
 - D-012: v1 is rules-only; AI summaries (REQ-008, T-008) moved to v2. Pipeline skips AI when no engine is set (T-021, 53/53 tests)
 - Next task: user reviews briefing_live.txt and runs manual checks 1–2
+- D-013: Phase 0 CONDITIONAL PASS for Design only. Phase D started: brand sheet (T-022) and Briefing screen (T-023) drawn, waiting for approval
