@@ -69,3 +69,5 @@ Inconclusive: needs a controlled run with another window in front and Teams unto
 
 ### Check 6h: row positions for "Ask and point" (T-031), 2026-12-17
 PASS. Bounding rectangles readable (rows 351×70 px). Only 3 of 72 rendered chat rows were inside Teams' visible area, so the design treats "further down the list" as the normal case. Teams not brought to front.
+
+User check after 6g (2026-12-17): the chat left unread **and** the chat open in Teams both stayed unread, even though scrolling brought Teams to the front twice. Bringing Teams forward without the user looking did not mark them read in this test. D-015 still stands: Kizuki must not take focus, and RISK-001 is not closed by one observation.

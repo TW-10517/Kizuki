@@ -11,7 +11,7 @@ As of: 2026-12-17 · Updated by: Claude
 | Current phase | Between phases: Phase D PASS; build (Phase 1+) blocked on the Phase 0 open items |
 | Phase gate status | Phase 0: CONDITIONAL PASS (Design only, D-013). Phase D: PASS (all 7 screens approved) |
 | Open bugs (critical / high / other) | 0 / 0 / 0 (BUG-006 high, fixed and verified) |
-| Last test run | 2026-12-17: REQ-001 PASS for direct reading (chat stayed unread after 5 reads); BUG-006 fixed, unread chat now detected; 54/54 tests; checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
+| Last test run | 2026-12-17: after scroll tests both chats stayed unread (user); REQ-001 PASS for direct reading (chat stayed unread after 5 reads); BUG-006 fixed, unread chat now detected; 54/54 tests; checks 6b PASS (partial), 7b cache-assisted; live AI FAIL vs REQ-008 (moved to v2); 53/53 unit tests PASS |
 
 ## Completed (verified / done)
 

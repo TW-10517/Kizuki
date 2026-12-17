@@ -2,7 +2,7 @@
 
 | ID | Risk | Likelihood | Impact | Mitigation | Owner |
 | --- | --- | --- | --- | --- | --- |
-| RISK-001 | Bringing Teams forward marks a chat read, especially an open chat that just got a message | Medium | Critical | Phase 0 case D/E; leave Teams on Activity after each scan; stop project if unavoidable | Claude |
+| RISK-001 | Bringing Teams forward marks a chat read, especially an open chat that just got a message | Medium | Critical | Phase 0 case D/E; leave Teams on Activity after each scan; stop project if unavoidable | Claude. 6g: Teams came to front twice; open chat stayed unread (user, 2026-12-17) |
 | RISK-002 | Kizuki's own keys look like user input | High without fix | High | Low-level hooks ignoring injected input (T-003) | Claude |
 | RISK-003 | Work PC security software blocks or flags Kizuki; IT may be alerted | Medium | High | Phase 0 T-004; code-sign if possible; user decides | User |
 | RISK-004 | Company rules on automated capture (accepted risk) | Unknown | High | Local, encrypted, 30-day retention; one-page note for IT if asked | User |
