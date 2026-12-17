@@ -9,8 +9,8 @@ Release: Kizuki v1.0 (rules-only) · Date: 2026-12-17 · Assessed by: Claude (pr
 - [x] Configuration correct, no secrets in the repository: no keys or tokens; database, wheels and venvs gitignored
 - [~] Security checks: no network except 127.0.0.1 (static test + host guard); names and messages DPAPI-encrypted, saved lists too; Teams read-only (D-010/D-015, live checks). Not done: dependency vulnerability scan (no network tool allowed here)
 - [~] Installation: folder + Setup.cmd + Kizuki.cmd (D-021). Setup.cmd tested on this PC (offline, app\.venv). Not yet tested on a clean PC
-- [ ] Rollback and recovery documented: git tags not yet made; rollback = previous commit
-- [ ] User documentation available: First-run screen explains what Kizuki does; no user guide yet
+- [x] Rollback and recovery documented (section below). Not yet rehearsed; no release tag made yet
+- [x] User documentation available: docs/USER_GUIDE.md (install, Brief me, Ask, lists, Settings, problems), README updated
 - [x] CHANGELOG.md updated
 
 ## Readiness assessment
@@ -21,3 +21,22 @@ Reasons and conditions:
 1. User acceptance on the work PC: full Brief me flow from the hotkey and tray (B2 gate), Item detail / People / Settings on real data, ~20 real Ask questions (target ≥18 right), Show in Teams highlight seen on the right row, First-run setup.
 2. Decisions: exact Teams steps for previews-off.
 3. Dependency vulnerability scan and Setup.cmd on a clean PC.
+
+## Rollback and recovery
+
+**Go back to an earlier Kizuki version**
+1. Right-click the tray icon → Quit.
+2. In the kizuki folder, check out the earlier version's files without touching history:
+   `git checkout <commit> -- app Kizuki.cmd Setup.cmd` (commits: `git log --oneline`). To return to the latest: `git checkout main -- app Kizuki.cmd Setup.cmd`.
+3. If that version needs other packages, run Setup.cmd again (offline, from `wheels\`).
+4. Start with Kizuki.cmd. Data stays: the database schema has not changed since v1 (no migrations).
+
+**Recover from a broken database**
+- Symptoms: Kizuki fails every scan or won't start after a crash.
+- Quit Kizuki, then Settings → Clear all data, or delete `%LOCALAPPDATA%\Kizuki\kizuki.db` (and any `-wal` / `-shm` / `-journal` next to it). Kizuki starts fresh; First-run setup shows again. Only Kizuki's own history and lists are lost; Teams is never affected.
+
+**Moving to another PC or Windows account**
+- Names and messages are encrypted with Windows DPAPI for the current Windows user (CryptProtectData, flags 0). Another account or PC can't read them, by design. Don't copy the database: start fresh and re-add VIP and keyword lists.
+
+**Remove Kizuki**
+- Quit from the tray; Settings → Clear all data (or delete `%LOCALAPPDATA%\Kizuki`); delete the kizuki folder. Kizuki adds nothing to startup or the registry.
