@@ -45,3 +45,4 @@
 - D-018 re-plan approved. B1 Reader service built (scan.py, `python -m kizuki brief`), T-033 coverage warning; B1 gate PASS (10 live scans)
 - B3 question matcher (ask.py) and `python -m kizuki ask`; BUG-007 fixed (from-me chats under "needs me"); RISK-018 logged
 - PySide6 installed offline (RISK-017 closed). B2 slice 1: desktop window, Briefing on live scan, overlay, states, tray, hotkey; BUG-008 fixed; RISK-019 hotkey taken
+- D-019: hotkey Ctrl+Alt+B (Ctrl+Alt+K taken); designs updated

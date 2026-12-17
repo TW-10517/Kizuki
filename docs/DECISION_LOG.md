@@ -40,3 +40,7 @@
 - **Context:** original phases 1–3, 5 and 6 assumed shortcuts, screenshots and OCR. D-010, D-012 and D-017 replaced that approach.
 - **Decision (user approved):** build in B1 Reader service → B2 App shell → B3 Ask and point → B4 Polish & release (see MASTER_PLAN.md). Retire REQ-003 and REQ-006; REQ-005 v1 = chat list + team badges; REQ-010 ≤5 s.
 - **Risk:** B2 needs PySide6, not installable offline yet (RISK-017).
+
+## D-019 · Brief me hotkey is Ctrl+Alt+B (2026-12-17)
+- **Context:** Ctrl+Alt+K (proposed in T-029) is already registered by another app on the work PC (RISK-019); Win+Alt+K and Ctrl+Alt+Space too.
+- **Decision (user):** Ctrl+Alt+B ("B" for Brief). Registered and tested: one synthetic press reached Kizuki. Designs (Settings, Tray, Ask) updated. It becomes changeable in Settings (B2).

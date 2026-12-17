@@ -1,4 +1,4 @@
-"""Global hotkey through the Windows RegisterHotKey API (no extra library). Default Ctrl+Alt+K."""
+"""Global hotkey through the Windows RegisterHotKey API (no extra library). Default Ctrl+Alt+B (Ctrl+Alt+K is taken on the work PC, RISK-019)."""
 from __future__ import annotations
 
 import ctypes
@@ -29,7 +29,7 @@ class _Filter(QAbstractNativeEventFilter):
 class GlobalHotkey(QObject):
     pressed = Signal()
 
-    def __init__(self, app, key: str = "K", mods: int = MOD_CONTROL | MOD_ALT):
+    def __init__(self, app, key: str = "B", mods: int = MOD_CONTROL | MOD_ALT):
         super().__init__()
         self.registered = False
         self.text = "Ctrl+Alt+" + key.upper()

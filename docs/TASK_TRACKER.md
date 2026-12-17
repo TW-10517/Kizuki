@@ -327,7 +327,7 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Depends on:** T-034
 - **Status:** TESTING
 - **Files:** app/src/kizuki/ui/ (theme, worker, hotkey, views, app), `python -m kizuki app [--demo]`, phase0/check_b2_live_app.py
-- **Test status:** demo screenshot checked (made-up data only). Live: 2 Brief me runs through the real window, ok, 23 chats, Teams stayed minimised and never in front, tray works. Hotkey NOT registered: Ctrl+Alt+K taken (RISK-019). 92/92 unit tests
+- **Test status:** demo screenshot checked (made-up data only). Live: 2 Brief me runs through the real window, ok, 23 chats, Teams stayed minimised and never in front, tray works. Hotkey Ctrl+Alt+B (D-019) registered, one synthetic press received. 92/92 unit tests
 - **Acceptance criteria:** full Brief me flow from the hotkey and the tray on the work PC; user sees their real briefing and confirms it matches the approved screen
 - **Next slices:** Item detail, People & channels, Settings, error-state live checks with the user
 

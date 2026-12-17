@@ -28,7 +28,6 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Task | Blocked by | Action needed |
 | --- | --- | --- |
-| Hotkey | Ctrl+Alt+K taken by another app (RISK-019) | User: pick Ctrl+Alt+B or another free key |
 
 ## Top risks
 
@@ -37,11 +36,10 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 ## Decisions needed
 
 - T-027: add 今すぐ (and others) to the default urgent keywords?
-- Hotkey: Ctrl+Alt+K is a proposal (T-029)
 
 ## Next recommended actions
 
-1. User: pick the hotkey (RISK-019) and try `python -m kizuki app` on the real briefing
+1. User: try `python -m kizuki app` (or Ctrl+Alt+B while it runs) on the real briefing
 2. B2 slices 2–4: Item detail, People & channels, Settings
 3. Decision: T-027 urgent keywords
 4. User: try `python -m kizuki ask` with ~20 real questions and say how many were right (T-035)
