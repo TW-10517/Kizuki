@@ -81,3 +81,11 @@ User check after 6g (2026-12-17): the chat left unread **and** the chat open in 
 
 ### Check 3 / T-004: security software, 2026-12-17
 PASS. User saw no warning, block or quarantine during about 20 read-only scans.
+
+### Check 6j: new-message coverage (D-015), 2026-12-17
+PASS under current conditions. Every section header was rendered with its first rows: お気に入り 3 chats, a custom section 9, チャット 20 from the top. Both unread chats were at rows 1 and 8 of チャット. Coverage depends on where Teams' list is scrolled, so the app must warn when a section's top isn't rendered (T-033).
+
+### T-019: user review of briefing_live.txt
+PASS. User: Now/Today/FYI sorting looks right (2026-12-17).
+
+## Phase 0 gate: CONDITIONAL PASS (2026-12-17). See MASTER_PLAN.md.

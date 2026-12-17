@@ -41,3 +41,4 @@
 - D-016: added "Ask and point" (Skydive-style, no clicking or typing in Teams), REQ-012; check 6h passed; Ask screen drawn (T-032)
 - Check 6i PASS: chat list reads the same with Teams minimised; Teams stays minimised
 - D-017: retired screenshot-era checks 1, 2, 4, 5 (T-002, T-003, T-005, T-006 REJECTED)
+- Phase 0 gate CONDITIONAL PASS: REQ-001/002 met for direct reading; T-004, T-019 verified; coverage check 6j; T-033 added

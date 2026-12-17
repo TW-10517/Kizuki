@@ -197,7 +197,8 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-001, REQ-005
 - **Priority:** P0
 - **Depends on:** T-018
-- **Status:** TESTING
+- **Status:** VERIFIED
+- **Test status:** user reviewed phase0/output/briefing_live.txt 2026-12-17: Now/Today/FYI sorting looks right
 - **Test status:** 2026-12-17 run: teams_brought_to_front = false, 74 chats parsed in 1.86 s, briefing 0/18/32. Open: user to confirm briefing_live.txt reads correctly; unread detection still 0 (needs a known unread chat); minimised not tested
 - **Files:** phase0/check_6b_live_reader.py, phase0/run_reader_test.bat
 - **Acceptance criteria:** teams_brought_to_front = false; chats parsed; briefing_live.txt readable
@@ -294,6 +295,12 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Status:** DONE
 - **Test status:** approved by user 2026-12-17
 - **Acceptance criteria:** user approves the Ask panel (question box, answers, "Show in Teams"), the highlight over a Teams row, and the off-screen case
+
+### T-033 · Warn when the top of a chat-list section isn't rendered
+- **Requirements:** REQ-011, D-015
+- **Priority:** P1
+- **Status:** READY
+- **Acceptance criteria:** if a section header (お気に入り, チャット, custom) or its first rows aren't in the rendered rows, the briefing says "Kizuki can't see the top of your chat list; scroll it to the top in Teams" and never shows "Nothing new"; unit tests on recorded row structures
 
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
