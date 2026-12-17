@@ -18,10 +18,10 @@ def chat(sender, preview, unread=1, direct=True):
 def test_keyword_lists_start_from_the_defaults_and_can_change(tmp_path):
     s = Store(tmp_path / "k.db")
     assert get_list(s, "urgent_keywords") == RuleConfig().urgent_keywords
-    add_to_list(s, "urgent_keywords", "今すぐ")
+    add_to_list(s, "urgent_keywords", "早めに")
     remove_from_list(s, "request_keywords", "deadline")
     cfg = load_rule_config(s)
-    assert "今すぐ" in cfg.urgent_keywords and "至急" in cfg.urgent_keywords
+    assert "早めに" in cfg.urgent_keywords and "至急" in cfg.urgent_keywords
     assert "deadline" not in cfg.request_keywords and "確認" in cfg.request_keywords
 
 
@@ -44,9 +44,9 @@ def test_recent_items_come_back_decrypted_newest_first(tmp_path):
 
 def test_rule_test_counts_and_reports_moves(tmp_path):
     s = Store(tmp_path / "k.db")
-    process_scan([chat("Ito", "今すぐ電話ください", direct=False)], s, RuleConfig(), NOW)
+    process_scan([chat("Ito", "早めに電話ください", direct=False)], s, RuleConfig(), NOW)
     before = test_rules(s, load_rule_config(s))
-    add_to_list(s, "urgent_keywords", "今すぐ")
+    add_to_list(s, "urgent_keywords", "早めに")
     after = test_rules(s, load_rule_config(s))
     assert before.counts["fyi"] == 1 and after.counts["today"] == 1
     assert after.moved == 1 and before.moved == 0

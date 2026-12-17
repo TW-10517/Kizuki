@@ -262,7 +262,8 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 ### T-027 · Decide default urgent keywords (e.g. add 今すぐ, 大至急, 至急対応)
 - **Requirements:** REQ-007
 - **Priority:** P2
-- **Status:** BACKLOG (user decision)
+- **Status:** DONE (user: yes, 2026-12-17)
+- **Test status:** test_imasugu_is_urgent_by_default_t027 passes; 123/123
 - **Note:** found while designing T-026: rules.py urgent defaults are 至急, 急ぎ, urgent, asap; 今すぐ is not included, so "今すぐ…？" in a 1:1 scores 35 (Today)
 
 ### T-028 · Scan overlay and error states

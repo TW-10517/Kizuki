@@ -19,5 +19,5 @@ Decision: **NOT READY**
 
 Reasons and conditions:
 1. User acceptance on the work PC: full Brief me flow from the hotkey and tray (B2 gate), Item detail / People / Settings on real data, ~20 real Ask questions (target ≥18 right), Show in Teams highlight seen on the right row, First-run setup.
-2. Decisions: exact Teams steps for previews-off; T-027 (今すぐ as an urgent keyword).
+2. Decisions: exact Teams steps for previews-off.
 3. Dependency vulnerability scan and Setup.cmd on a clean PC.

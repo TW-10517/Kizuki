@@ -53,3 +53,4 @@
 - B4: First-run setup on first launch, static no-network test, Kizuki.cmd launcher
 - D-020: dark theme and 日本語 interface out of v1 (backlog T-042)
 - D-021: v1 ships as a folder; Setup.cmd (offline install into app\.venv), Kizuki.cmd prefers app\.venv
+- D-022: 今すぐ added to default urgent keywords (T-027 done)

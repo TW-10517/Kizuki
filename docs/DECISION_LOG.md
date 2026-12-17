@@ -54,3 +54,6 @@
 - **Context:** An installer (PyInstaller) would be a new download and dependency.
 - **Decision (user):** Ship the kizuki folder. `Setup.cmd` makes `app\.venv` with Python 3.12 and installs only from `wheels\` (no internet, app/requirements-v1.txt); `Kizuki.cmd` starts the app without a console.
 - **Needs:** Python 3.12 (py launcher) on the PC, and the wheels folder copied with the repo (wheels are gitignored, so a git clone alone is not enough).
+
+## D-022 · 今すぐ is a default urgent keyword (2026-12-17, T-027)
+- **Decision (user):** Default urgent keywords are 至急, 急ぎ, 今すぐ, urgent, asap (+25 each match). Editable in People & channels; a list the user has already saved is kept as it is.

@@ -34,3 +34,4 @@
 | 2026-12-17 | `python -m pytest -q` in app/ | 122 passed | Adds first-run checks and no-network tests |
 | 2026-12-17 | `kizuki app --demo --first-run --screenshot` | PASS | First-run setup renders as approved; Finish enabled at 5 of 5 |
 | 2026-12-17 | `Setup.cmd` (offline) then demo in app\.venv | PASS | 7 packages from wheels\, no internet; pythoncom, pywinauto, PySide6, rapidfuzz import; demo window rendered |
+| 2026-12-17 | `python -m pytest -q` in app/ | 123 passed | Adds 今すぐ default test (D-022); People tests use 早めに as the custom keyword |

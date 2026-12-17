@@ -31,7 +31,7 @@ class RuleConfig:
     display_names: list[str] = field(default_factory=list)   # your name(s) for @mention matching
     vips: set[str] = field(default_factory=set)
     ignore: set[str] = field(default_factory=set)            # senders or chats
-    urgent_keywords: list[str] = field(default_factory=lambda: ["至急", "急ぎ", "urgent", "asap"])
+    urgent_keywords: list[str] = field(default_factory=lambda: ["至急", "急ぎ", "今すぐ", "urgent", "asap"])
     request_keywords: list[str] = field(default_factory=lambda: ["確認", "お願い", "期限", "今日中", "deadline"])
     points: dict = field(default_factory=lambda: dict(DEFAULT_POINTS))
 
