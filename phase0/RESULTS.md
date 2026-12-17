@@ -78,3 +78,6 @@ User check after 6g (2026-12-17): the chat left unread **and** the chat open in 
 | 1 | minimised, not in front | minimised, not in front | 0.88 s | 27 | 7 |
 | 2 | minimised, not in front | minimised, not in front | 0.73 s | 27 | 7 |
 **PASS.** Same 27 items as with Teams open. Teams was minimised by Claude through Windows (ShowWindow SW_SHOWMINNOACTIVE, with the user's OK), because two earlier attempts found Teams not actually minimised. Earlier 6b "brought_to_front" flag counted any foreground change, so it was too loose; 6i checks Teams' own window.
+
+### Check 3 / T-004: security software, 2026-12-17
+PASS. User saw no warning, block or quarantine during about 20 read-only scans.

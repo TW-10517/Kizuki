@@ -50,8 +50,8 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-011
 - **Priority:** P0
 - **Depends on:** T-001
-- **Status:** CODE COMPLETE
-- **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
+- **Status:** VERIFIED
+- **Test status:** user confirmed no security-software warning, block or quarantine during the 2026-12-17 scans (checks 6b–6i, about 20 runs)
 - **Files:** (during T-002, T-003)
 - **Acceptance criteria:** No block or warning, or result recorded for the user's decision
 

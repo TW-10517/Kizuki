@@ -6,7 +6,7 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Measure | Value |
 | --- | --- |
-| Verified completion | 52% (13 of 25 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
+| Verified completion | 56% (14 of 25 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
 | Implemented, not yet verified | 16 tasks: T-002–T-006 Phase 0 checks not run; T-010–T-019 TESTING (53/53 unit tests pass on the user's PC) |
 | Current phase | Between phases: Phase D PASS; build (Phase 1+) blocked on the Phase 0 open items |
 | Phase gate status | Phase 0: CONDITIONAL PASS (Design only, D-013). Phase D: PASS (all 7 screens approved) |
@@ -22,7 +22,6 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Task | Status | Note |
 | --- | --- | --- |
-| T-004 | CODE COMPLETE | Security software: did anything warn during scans? (user) |
 | T-010 to T-019 | TESTING | Core modules and reader; unit tests pass; live reader partial |
 
 ## Blocked
@@ -43,6 +42,5 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 ## Next recommended actions
 
 1. User reviews phase0/output/briefing_live.txt (T-019)
-2. User: any security-software warning during scans? (T-004)
 3. Check that chats with new messages are always in the rendered rows (D-015)
 4. Record the full Phase 0 gate; if PASS, start Phase 1 build (app shell in PySide6 from the approved screens)
