@@ -20,6 +20,7 @@ from ..rules import RuleConfig
 from . import theme
 from .hotkey import GlobalHotkey
 from .detail import DetailPanel
+from .people_view import PeoplePage
 from .views import BriefingView, ScanOverlay, label
 from .worker import ScanWorker
 
@@ -112,16 +113,19 @@ class MainWindow(QMainWindow):
         self.detail.toggle_vip.connect(self._toggle_vip)
         self.detail.ignore.connect(self._ignore)
         self._store = None
+        self.people = PeoplePage(self.store)
         self.pages.addWidget(self.briefing)
         group = QButtonGroup(self)
+        self.rail_buttons = {}
         for i, (text, page) in enumerate([("Briefing", self.briefing),
-                                          ("People", self._placeholder("People & channels", "Next B2 slice")),
+                                          ("People", self.people),
                                           ("Settings", self._placeholder("Settings", "Next B2 slice"))]):
             if i:
                 self.pages.addWidget(page)
             btn = QToolButton(objectName="railButton", text=text, checkable=True)
             btn.setFixedSize(64, 52)
             btn.clicked.connect(lambda _=False, w=page: self.pages.setCurrentWidget(w))
+            self.rail_buttons[text] = btn
             group.addButton(btn)
             r.addWidget(btn)
             if i == 0:
@@ -222,6 +226,8 @@ class MainWindow(QMainWindow):
         self.last = (result, briefing)
         self.detail.hide()
         self.briefing.show_result(result, briefing)
+        if self.pages.currentWidget() is self.people:
+            self.people.refresh()
         if result.state == "ok":
             self.status.setText(f"· Last scan {datetime.now():%H:%M} · {result.chats_read} chats read")
         else:
@@ -288,6 +294,21 @@ class Tray(QSystemTrayIcon):
         QApplication.instance().quit()
 
 
+def demo_history(store, days: int = 6):
+    """Made-up scans over the past days so People & channels has counts in --demo."""
+    from datetime import timedelta
+    from ..models import Item
+    from ..pipeline import process_scan
+    people = [("田中 花子", 2, True), ("Sato Ryo", 1, False), ("Watanabe Ken", 1, False),
+              ("伊藤 さくら", 1, True), ("鈴木 一郎", 0, True), ("Bot Notifier", 6, True)]
+    now = datetime.now()
+    for d in range(days, -1, -1):
+        items = [Item(source="chat", sender=n, chat="General" if not direct else n,
+                      preview=f"(demo message {d})", unread_count=k + (d % 2), is_direct=direct)
+                 for n, k, direct in people if k + (d % 2)]
+        process_scan(items, store, RuleConfig(), now - timedelta(days=d, hours=1))
+
+
 def demo_data():
     """Made-up names only (design mock data), so screens can be checked without Teams."""
     from ..briefing import build_briefing
@@ -324,14 +345,23 @@ def run(argv=None) -> int:
     ap.add_argument("--demo", action="store_true", help="made-up data, no Teams")
     ap.add_argument("--name", action="append")
     ap.add_argument("--screenshot", help="demo only: save the window to this PNG and exit")
+    ap.add_argument("--page", default="briefing", choices=["briefing", "people", "settings"], help="demo screenshot page")
     args = ap.parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setQuitOnLastWindowClosed(False)
     app.setStyleSheet(theme.QSS)
     from ..__main__ import default_db, open_store
     if args.demo:
+        import tempfile
+        from ..prefs import add_to_list
         from ..store import Store
-        factory = lambda: Store(Path(":memory:"))   # demo never touches your real data
+        demo_db = Path(tempfile.mkdtemp(prefix="kizuki-demo-")) / "demo.db"   # never your real data
+        seed = Store(demo_db)
+        add_to_list(seed, "vips", "田中 花子")
+        add_to_list(seed, "ignore", "Bot Notifier")
+        demo_history(seed)
+        seed.close()
+        factory = lambda: Store(demo_db)
     else:
         factory = lambda: open_store(Path(default_db()))
     win = MainWindow(factory, RuleConfig(display_names=args.name or []), demo=demo_data if args.demo else None)
@@ -352,11 +382,13 @@ def run(argv=None) -> int:
             app.quit()
 
         def open_first():
-            if win.briefing.cards:
+            if args.page != "briefing":
+                win.rail_buttons[args.page.capitalize()].click()
+            elif win.briefing.cards:
                 win.open_item(win.briefing.cards[0].entry)
         win.brief()
-        QTimer.singleShot(800, open_first)
-        QTimer.singleShot(1800, snap)
+        QTimer.singleShot(1200, open_first)
+        QTimer.singleShot(2200, snap)
     code = app.exec()
     hotkey.unregister()
     win.shutdown()

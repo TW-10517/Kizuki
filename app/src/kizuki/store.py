@@ -175,6 +175,16 @@ class Store:
         return [Observation(datetime.fromisoformat(s), src, self._dec(snd), self._dec(c), bool(d), inc or 0)
                 for s, src, snd, c, d, inc in rows]
 
+    def recent_items(self, n: int = 50) -> list:
+        """The last n stored items (newest first) with the priority they were given, for the rule test."""
+        rows = self.db.execute(
+            "SELECT i.source, i.sender, i.chat, i.preview, i.is_direct, i.is_muted, i.unread_count, r.priority "
+            "FROM items i JOIN rankings r ON r.item_id = i.id WHERE i.handled_at IS NULL "
+            "ORDER BY i.id DESC LIMIT ?", (n,)).fetchall()
+        return [(Item(source=src, sender=self._dec(snd), chat=self._dec(c), preview=self._dec(pv),
+                      is_direct=bool(d), is_muted=bool(m), unread_count=u or 0), pr)
+                for src, snd, c, pv, d, m, u, pr in rows]
+
     # --- settings -------------------------------------------------------------
     def set_setting(self, key: str, value: str) -> None:
         self.db.execute("INSERT INTO settings(key, value) VALUES (?,?) "

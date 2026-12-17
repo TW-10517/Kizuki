@@ -340,6 +340,15 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Test status:** 5 unit tests (points add up to score, raw text kept, VIP/ignore saved and encrypted, handled). Demo screenshot matches approved screen 4. Live window: 2 scans ok, Teams state unchanged (was already in front, user using it)
 - **Acceptance criteria:** clicking a card shows why it was ranked (points per rule and score), how often, unseen note, raw text; Mark as handled, VIP, ignore and priority correction are saved (encrypted) and apply from the next scan; user checks on real data
 
+### T-038 · B2 slice 3: People & channels
+- **Requirements:** REQ-008, REQ-009
+- **Priority:** P1
+- **Depends on:** T-037
+- **Status:** TESTING
+- **Files:** app/src/kizuki/people.py, prefs.py (keyword lists, points), store.recent_items, ui/people_view.py; tests/test_people.py, tests/test_ui_people.py
+- **Test status:** 6 tests (lists from defaults, points validated, recent items, rule test counts and moves, who-messages-you ranking, page buttons save). Demo screenshot matches approved screen 5 (made-up history)
+- **Acceptance criteria:** user sees who messages them most (approx.), edits VIP/ignore/keyword lists and points, runs "Test on recent items" without changing anything; changes apply from the next scan; user checks on real data
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1

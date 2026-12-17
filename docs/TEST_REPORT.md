@@ -23,3 +23,5 @@
 | 2026-12-17 | `python -m pytest -q` in app/ | 97 passed | Adds 5 Item-detail support tests (points, raw text, saved + encrypted lists, handled) |
 | 2026-12-17 | `kizuki app --demo --screenshot` with first item open | PASS | Two-pane Item detail renders as approved; fixed VIP label and an untrue "will suggest a rule change" line |
 | 2026-12-17 | phase0/check_b2_live_app.py (live) | PASS | 2 scans ok (23/27 chats); hotkey Ctrl+Alt+B registered; Teams already in front before each scan and unchanged after |
+| 2026-12-17 | `python -m pytest -q` in app/ | 103 passed | Adds People & channels tests (5 logic, 1 offscreen UI) |
+| 2026-12-17 | `kizuki app --demo --page people --screenshot` | PASS | People & channels renders as approved: who messages you, lists with remove, add, rule points, test button |
