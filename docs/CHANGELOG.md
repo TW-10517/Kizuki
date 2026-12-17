@@ -1,0 +1,28 @@
+# Changelog
+
+## 2026-12-16
+- Project created from Plan v3
+- Phase 0 test kit written: check_0 to check_8, kizuki_input.py, config.json, README, RESULTS template
+- Project records created in docs/
+- Next task: T-001 (system check) on the user's PC
+
+## 2026-12-17
+- Core modules added in app/src/kizuki: models, timeparse, parser, frequency, rules, ai, store, briefing, pipeline
+- 38 unit tests (app/tests/test_core.py), all passing on Linux
+- BUG-001 fixed (time parsing)
+- D-009: core built in parallel with Phase 0 (user decision)
+- RISK-010 logged: PC-monitoring software on the work PC
+- Next task: user runs phase0/run_phase0_auto.bat; then run the unit tests on Windows
+
+## 2026-12-17 (Phase 0 automatic run)
+- Checks 0, 6, 8 PASS; check 7 FAIL (AI quality); core tests 38/38 PASS on Windows
+- Offline wheels added (pypi.org blocked); BUG-002, BUG-003 fixed; BUG-004 logged
+- Added check_7b_ai_prompt.py and run_ai_test.bat
+- Finding: UI Automation exposes chat-list text directly (proposal D-010 pending user approval)
+
+## 2026-12-17 (D-010 direct reading)
+- D-010 approved: UI Automation is the main reading method, OCR the backup
+- app/src/kizuki/teams_reader.py added; Item.from_me added (your own last message is never new)
+- BUG-005 fixed (muted label and team badge order)
+- 48/48 unit tests pass
+- Added phase0/check_6b_live_reader.py and run_reader_test.bat

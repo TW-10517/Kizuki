@@ -1,0 +1,18 @@
+# Risk Register
+
+| ID | Risk | Likelihood | Impact | Mitigation | Owner |
+| --- | --- | --- | --- | --- | --- |
+| RISK-001 | Bringing Teams forward marks a chat read, especially an open chat that just got a message | Medium | Critical | Phase 0 case D/E; leave Teams on Activity after each scan; stop project if unavoidable | Claude |
+| RISK-002 | Kizuki's own keys look like user input | High without fix | High | Low-level hooks ignoring injected input (T-003) | Claude |
+| RISK-003 | Work PC security software blocks or flags Kizuki; IT may be alerted | Medium | High | Phase 0 T-004; code-sign if possible; user decides | User |
+| RISK-004 | Company rules on automated capture (accepted risk) | Unknown | High | Local, encrypted, 30-day retention; one-page note for IT if asked | User |
+| RISK-005 | Teams shortcuts or layout differ from assumptions | Medium | Medium | config.json; T-005; re-calibrate | Claude |
+| RISK-006 | OCR misreads Japanese | Medium | Medium | Tiles, 2x upscale, raw text shown, UIA backup | Claude |
+| RISK-007 | PC too slow for local AI | Medium | Low | 1.7B–4B model, batched, rules-only fallback | Claude |
+| RISK-008 | Only latest preview visible per chat | Certain | Medium | "+N unread not seen"; approximate frequency | Claude |
+| RISK-009 | Bringing Teams forward changes presence to Available | Certain | Low | Known behaviour; short, on-demand scans | User |
+| RISK-010 | Company PC-monitoring software (FUVA Brain Eye247) is installed on the work PC; Kizuki's activity is likely visible to the company | High | High | Raises RISK-003 and RISK-004. User to decide with this known | User |
+| RISK-011 | Core modules built before the Phase 0 gate may be wasted if Phase 0 fails | Medium | Low | Modules are small and independent of capture | User |
+| RISK-012 | Office network blocks pypi.org and model downloads | High | Medium | Offline wheels in kizuki/wheels; use installed Ollama models | Claude |
+| RISK-013 | UI Automation also exposes the open chat's messages | Certain | High (privacy) | Reader reads only TreeItems in the chat-list tree; nothing else is read or stored. phase0/output/uia_dump.txt contains real previews: delete after Phase 0 | Claude |
+| RISK-014 | Unread state may not be in the chat-list text | Medium | High | Parser accepts common unread markers; check 6b reports label shapes when chats are unread; fallback: new-preview detection | Claude |

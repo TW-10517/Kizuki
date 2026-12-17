@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+phase0/captures/
+phase0/output/
+*.db
+*.db-wal
+*.db-journal
+wheels/
+.pytest_cache/
+phase0/**/*.png
+phase0/**/*.jpg
+*.log
+.env

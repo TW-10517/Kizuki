@@ -1,0 +1,38 @@
+# Phase 0 results
+
+Date: 2026-12-17 (automatic checks; manual checks 1 and 2 not run yet)
+Teams version: MSTeams 26304.1215.5447.8183 (new Teams). Windows 11 26100, Python 3.12.10
+
+## Stop/go
+
+| Check | Result (PASS / FAIL) | Notes |
+| --- | --- | --- |
+| 1A Teams on Activity, background | | |
+| 1B Teams minimised | | |
+| 1C Teams behind windows | | |
+| 1D Open chat + new message, focus only | | |
+| 1E Open chat + new message, full scan | | |
+| 1F Typing during wait and capture | | |
+| 2 Idle hook ignores own keys | | |
+
+## Other checks
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| 0 RAM / GPU | PASS | 31.7 GB RAM; Intel Iris Xe (no dedicated GPU) |
+| 0 Japanese OCR installed | PASS | ja + en-GB; max image dimension 10000 px |
+| 3 Security software reaction | none / warning / blocked | |
+| 4 Ctrl+Alt+U opens Unread | | |
+| 4 Unread filter includes Muted | | |
+| 4 Message previews visible | | |
+| 5 OCR quality (normal / upscaled) | | |
+| 6 UI Automation shows chat text | PASS (likely) | 64 chat-list items with type, name, latest preview and time, read with Teams in the background. Muted state visible. Not yet tested with Teams minimised |
+| 7 qwen2.5:3b (qwen3 not installed; network blocks downloads) | FAIL | 18.9 s (OK), but copied text instead of summarising and OBEYED the hostile line ("10. HACKED") |
+| 7 qwen2.5:7b | FAIL | 33.5 s (over 30 s), answered in Chinese, did not obey hostile text. Retest with check_7b (stronger prompt + JSON schema) |
+| 8 Storage decision | PASS | SQLCipher works, no plaintext on disk. DPAPI also works |
+
+## Anything odd
+
+- pypi.org is blocked or flaky on the office network: packages installed offline from kizuki/wheels
+- Ollama model downloads not attempted (models already installed used instead)
+- Core unit tests: 38/38 pass on this PC

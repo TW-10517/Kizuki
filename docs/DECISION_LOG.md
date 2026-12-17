@@ -1,0 +1,14 @@
+# Decision Log
+
+| ID | Date | Decision | Why | By |
+| --- | --- | --- | --- | --- |
+| D-001 | 2026-12-16 | Standalone Windows app; no API keys, connectors or IT approval | User requirement | User |
+| D-002 | 2026-12-16 | Read only Activity, Chat list and Channels list; never open a chat | Opening marks chats read | User |
+| D-003 | 2026-12-16 | Screenshots + Windows OCR as the main method; UI Automation probed as backup | Works without permissions; muted chats send no notifications | User |
+| D-004 | 2026-12-16 | Local AI only (Ollama on 127.0.0.1); online GPU removed | Data must not leave the PC | User (v2) |
+| D-005 | 2026-12-16 | Rules decide priority; AI only summarises Now/Today in one batched call | Speed and resistance to hidden instructions | Review (v3) |
+| D-006 | 2026-12-16 | Idle detection with low-level hooks ignoring injected input, not GetLastInputInfo | GetLastInputInfo counts Kizuki's own keys | Review (v3) |
+| D-007 | 2026-12-16 | SQLCipher with DPAPI-protected key; fallback DPAPI-encrypted fields | Packaging risk of SQLCipher on Windows | Review (v3) |
+| D-008 | 2026-12-16 | Phase 0 stop/go gate before any design or build | Core rule must be proven first | User (v2) |
+| D-009 | 2026-12-17 | Build core modules (rules, parser, store, AI, briefing) before the Phase 0 gate | User asked to start development in parallel. Capture, OCR wiring and UI stay behind the gate. If Phase 0 fails, these modules may be unused | User |
+| D-010 | 2026-12-17 | Direct reading through Windows UI Automation is the main method; screenshots + OCR become the backup | Check 6 read 64 chat-list items with exact text while Teams stayed in the background: no OCR errors, no screenshots, no focus, likely no keystrokes. Reads ONLY chat-list TreeItems (the open chat's messages are also exposed, so everything else is ignored) | User (approved 2026-12-17) |

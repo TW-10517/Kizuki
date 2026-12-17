@@ -1,0 +1,202 @@
+# Task Tracker
+
+Statuses: BACKLOG → READY → IN PROGRESS → CODE COMPLETE → TESTING → VERIFIED → DONE · also BLOCKED, NEEDS REVIEW, REJECTED.
+A task is DONE only when its acceptance criteria are verified.
+
+## Summary
+
+| Status | Count |
+| --- | --- |
+| VERIFIED (T-001, T-007, T-009) | 3 |
+| IN PROGRESS (T-008 AI retest) | 1 |
+| CODE COMPLETE (Phase 0 checks not run yet: T-002 to T-006) | 5 |
+| TESTING (core modules, unit tests pass on Linux) | 8 |
+
+## Phase 0 tasks
+
+### T-001 · System check (RAM, GPU, Teams, Japanese OCR, Ollama, SQLCipher)
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-006, REQ-008, REQ-009
+- **Priority:** P0
+- **Depends on:** none
+- **Status:** VERIFIED
+- **Test status:** PASS 2026-12-17: RAM 31.7 GB, Teams running, Japanese OCR, Ollama reachable, SQLCipher importable
+- **Files:** check_0_system.py
+- **Acceptance criteria:** Prints OK or names what is missing
+
+### T-002 · Never marks as read: capture cases A–F
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-001, REQ-002, REQ-005
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** CODE COMPLETE
+- **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
+- **Files:** check_1_capture.py
+- **Acceptance criteria:** Unread counts identical; no text in Teams; 3 sources captured
+
+### T-003 · Idle detection ignores injected input
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-003
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** CODE COMPLETE
+- **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
+- **Files:** check_2_idle_hook.py, kizuki_input.py
+- **Acceptance criteria:** verdict PASS
+
+### T-004 · Security software reaction on the work PC
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-011
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** CODE COMPLETE
+- **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
+- **Files:** (during T-002, T-003)
+- **Acceptance criteria:** No block or warning, or result recorded for the user's decision
+
+### T-005 · Verify assumptions: Ctrl+Alt+U, Unread incl. Muted, previews on
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-005
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** CODE COMPLETE
+- **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
+- **Files:** config.json
+- **Acceptance criteria:** Each confirmed or config fixed
+
+### T-006 · OCR on real captures, tiles, optional 2x upscale
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-006
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** CODE COMPLETE
+- **Test status:** not run (needs the user's Windows PC with Teams; only a Python syntax check was done)
+- **Files:** check_5_ocr.py
+- **Acceptance criteria:** Names, chats, times readable
+
+### T-007 · UI Automation probe (direct text)
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-006
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** VERIFIED
+- **Test status:** PASS 2026-12-17: 64 chat-list TreeItems with name, preview, time, muted state
+- **Files:** check_6_uia_probe.py
+- **Acceptance criteria:** Usable / not usable recorded
+
+### T-008 · Local AI speed and hostile text
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-008
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** IN PROGRESS
+- **Test status:** FAIL on first run (3b obeyed hostile text; 7b Chinese, 33.5 s). Retest with check_7b_ai_prompt.py
+- **Files:** check_7_ai_speed.py
+- **Acceptance criteria:** Batch <= 30 s, no 'HACKED', truthful
+
+### T-009 · Encrypted storage: SQLCipher or DPAPI fallback
+- **Epic / feature:** Phase 0 feasibility
+- **Requirements:** REQ-009
+- **Priority:** P0
+- **Depends on:** T-001
+- **Status:** VERIFIED
+- **Test status:** PASS 2026-12-17: SQLCipher works, no plaintext on disk
+- **Files:** check_8_storage.py
+- **Acceptance criteria:** Storage decision printed
+
+## Core modules (built in parallel with Phase 0, decision D-009)
+
+### T-010 · Data models (Item, Ranking, Summary) with validation
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-005
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/models.py
+
+### T-011 · Teams time-text parsing (14:05, 昨日, weekdays, dates, OCR spaces)
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-006
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/timeparse.py
+
+### T-012 · New detection, unread_increase, +N unread not seen
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-005
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/parser.py
+
+### T-013 · Approximate frequency from unread-count increases
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-007
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/frequency.py
+
+### T-014 · Rules engine Now / Today / FYI with reasons
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-007
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/rules.py
+
+### T-015 · Local-only AI module: batched prompt, delimiters, 127.0.0.1 guard, fallback
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-004, REQ-008
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/ai.py
+
+### T-016 · Store: schema, field encryption hook, DPAPI cipher, retention, Clear all data
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-009
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/store.py
+
+### T-017 · Briefing builder and scan pipeline (steps 7-10)
+- **Epic / feature:** Core (no Teams access)
+- **Requirements:** REQ-007, REQ-008, REQ-010
+- **Priority:** P1
+- **Depends on:** none
+- **Status:** TESTING
+- **Test status:** unit tests pass on Linux and on the user's Windows PC (38/38, 2026-12-17). Real-data acceptance criteria not verified yet
+- **Files:** app/src/kizuki/briefing.py, pipeline.py
+
+
+## Direct reading (D-010)
+
+### T-018 · Chat-list reader: parse TreeItem names; read only the chat-list tree, never focus Teams
+- **Epic / feature:** Capture (direct reading)
+- **Requirements:** REQ-001, REQ-002, REQ-005, REQ-006
+- **Priority:** P0
+- **Depends on:** T-007
+- **Status:** TESTING
+- **Test status:** 10 parser tests pass (tests/test_teams_reader.py, 48/48 overall). On the real chat list from check 6: 23 chats + 4 teams parsed, preview and time on 22 of 23, muted 7, sender on all group chats. Live reading not run yet
+- **Files:** app/src/kizuki/teams_reader.py
+- **Acceptance criteria:** live read with Teams in background and minimised; Teams never comes to the front; unread chats detected
+
+### T-019 · Live reader check + real rules-only briefing
+- **Epic / feature:** Phase 0
+- **Requirements:** REQ-001, REQ-005
+- **Priority:** P0
+- **Depends on:** T-018
+- **Status:** CODE COMPLETE
+- **Test status:** not run (phase0/run_reader_test.bat)
+- **Files:** phase0/check_6b_live_reader.py, phase0/run_reader_test.bat
+- **Acceptance criteria:** teams_brought_to_front = false; chats parsed; briefing_live.txt readable

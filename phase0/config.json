@@ -1,0 +1,18 @@
+{
+  "_note": "Teams keyboard shortcuts in pywinauto notation: ^ = Ctrl, % = Alt, + = Shift. Verify each one in Phase 0 and fix here if Teams uses different keys.",
+  "teams_title_regex": ".*Microsoft Teams.*",
+  "shortcuts": {
+    "activity": "^1",
+    "chat": "^2",
+    "teams_and_channels": "^3",
+    "unread_filter": "^%u"
+  },
+  "pause_after_key_s": 1.5,
+  "idle_required_s": 3,
+  "ollama_url": "http://127.0.0.1:11434",
+  "models_to_test": [
+    "qwen2.5:3b",
+    "qwen2.5:7b"
+  ],
+  "ai_batch_limit_s": 30
+}
