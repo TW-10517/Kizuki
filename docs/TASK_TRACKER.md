@@ -331,6 +331,15 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Acceptance criteria:** full Brief me flow from the hotkey and the tray on the work PC; user sees their real briefing and confirms it matches the approved screen
 - **Next slices:** Item detail, People & channels, Settings, error-state live checks with the user
 
+### T-037 · B2 slice 2: Item detail
+- **Requirements:** REQ-007, REQ-009
+- **Priority:** P1
+- **Depends on:** T-036
+- **Status:** TESTING
+- **Files:** app/src/kizuki/ui/detail.py, prefs.py, models.py (Ranking.parts, Item.raw_text), rules.py, tests/test_detail_support.py
+- **Test status:** 5 unit tests (points add up to score, raw text kept, VIP/ignore saved and encrypted, handled). Demo screenshot matches approved screen 4. Live window: 2 scans ok, Teams state unchanged (was already in front, user using it)
+- **Acceptance criteria:** clicking a card shows why it was ranked (points per rule and score), how often, unseen note, raw text; Mark as handled, VIP, ignore and priority correction are saved (encrypted) and apply from the next scan; user checks on real data
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1

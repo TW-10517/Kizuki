@@ -37,15 +37,19 @@ def record(result, briefing):
                  "teams_in_front": u.GetForegroundWindow() == teams,
                  "teams_minimised": bool(u.IsIconic(teams)) if teams else None,
                  "widgets_in_list": win.briefing.list.count()})
-    QTimer.singleShot(1500, win.brief) if len(runs) == 1 else QTimer.singleShot(500, finish)
+    QTimer.singleShot(1500, start) if len(runs) == 1 else QTimer.singleShot(500, finish)
 
 def finish():
     print(json.dumps({"hotkey_registered": hk.registered, "tray_visible": app.tray.isVisible(),
-                      "tray_header_set": bool(app.tray.header.text()), "runs": runs}))
+                      "tray_header_set": bool(app.tray.header.text()), "before": before, "runs": runs}))
     hk.unregister(); win._quitting = True; win.shutdown(); app.quit()
 
 win.scan_done.connect(record)
 win.show()
-QTimer.singleShot(300, win.brief)
+before = []
+def start():
+    before.append({"teams_in_front": u.GetForegroundWindow() == teams, "teams_minimised": bool(u.IsIconic(teams))})
+    win.brief()
+QTimer.singleShot(300, start)
 QTimer.singleShot(120000, finish)
 app.exec()

@@ -118,7 +118,7 @@ def parse_chat_item(name: str) -> Optional[Item]:
 
     return Item(source="chat", sender=sender, chat=chat_name, preview=preview.strip(),
                 raw_time_text=time_text, unread_count=unread, is_direct=(kind == "direct"),
-                is_muted=muted, from_me=from_me)
+                is_muted=muted, from_me=from_me, raw_text=name or "")
 
 
 def parse_team_badge(name: str) -> Optional[Item]:
@@ -130,7 +130,7 @@ def parse_team_badge(name: str) -> Optional[Item]:
     team = m.group("team").strip()
     n = int(m.group("n"))
     return Item(source="channel", sender="", chat=team, preview=f"{n} channel(s) with new activity",
-                unread_count=n)
+                unread_count=n, raw_text=name or "")
 
 
 def parse_names(names: list[str]) -> list[Item]:

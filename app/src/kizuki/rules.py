@@ -57,12 +57,13 @@ def _mentions_me(item: Item, cfg: RuleConfig) -> Optional[str]:
 
 def rank(item: Item, cfg: RuleConfig, freq: Optional[FrequencyStats] = None) -> Ranking:
     p = cfg.points
-    score, reasons = 0, []
+    score, reasons, parts = 0, [], []
 
     def add(key: str, reason: str) -> None:
         nonlocal score
         score += p[key]
         reasons.append(reason)
+        parts.append((reason, p[key]))
 
     mention = _mentions_me(item, cfg)
     if mention:
@@ -90,4 +91,4 @@ def rank(item: Item, cfg: RuleConfig, freq: Optional[FrequencyStats] = None) -> 
         add("ignore", "ignore list")
 
     priority = "now" if score >= NOW_AT else "today" if score >= TODAY_AT else "fyi"
-    return Ranking(priority=priority, score=score, reasons=reasons)
+    return Ranking(priority=priority, score=score, reasons=reasons, parts=parts)

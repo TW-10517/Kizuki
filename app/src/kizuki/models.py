@@ -24,6 +24,7 @@ class Item:
     activity_type: Optional[str] = None   # mention / reply / reaction / other (Activity only)
     ocr_confidence: Optional[float] = None
     from_me: bool = False            # the latest message is yours: nothing new for you
+    raw_text: str = ""                # the chat-list text exactly as read (kept in memory, not stored)
     # Filled in by the parser:
     posted_at_estimate: Optional[datetime] = None
     is_new: bool = False
@@ -44,6 +45,7 @@ class Ranking:
     priority: str
     score: int
     reasons: list[str] = field(default_factory=list)
+    parts: list[tuple[str, int]] = field(default_factory=list)   # (reason, points), for "Why Now"
 
 
 @dataclass

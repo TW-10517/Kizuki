@@ -46,3 +46,4 @@
 - B3 question matcher (ask.py) and `python -m kizuki ask`; BUG-007 fixed (from-me chats under "needs me"); RISK-018 logged
 - PySide6 installed offline (RISK-017 closed). B2 slice 1: desktop window, Briefing on live scan, overlay, states, tray, hotkey; BUG-008 fixed; RISK-019 hotkey taken
 - D-019: hotkey Ctrl+Alt+B (Ctrl+Alt+K taken); designs updated
+- B2 slice 2: Item detail (why ranked with points, how often, wrong priority, VIP/ignore/handled saved encrypted, raw text)

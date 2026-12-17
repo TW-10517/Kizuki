@@ -23,6 +23,7 @@ class Briefing:
     scanned_at: datetime
     groups: dict = field(default_factory=lambda: {p: [] for p in ORDER})
     ai_error: str = ""
+    freq: object = None        # FrequencyStats behind this briefing, for Item detail
 
     @property
     def counts(self) -> dict:

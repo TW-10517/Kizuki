@@ -20,3 +20,6 @@
 | 2026-12-17 | `python -m kizuki ask "<q>" --counts-only` (live) | PASS (counts) | needs me 7, unread 6, today 13, 見積 0; 1.8–4.2 s; one first run 31 s (RISK-018). Correctness of answers needs the user |
 | 2026-12-17 | `python -m kizuki app --demo --screenshot` | PASS | Briefing screen renders with made-up data: command bar, rail, Now/Today/FYI cards, reason chips, unread badges |
 | 2026-12-17 | phase0/check_b2_live_app.py (live window) | FAIL → fixed → PASS | First: COM 0x8001010D + crash (BUG-008). After fix: 2 scans ok, 23 chats, Teams minimised and not in front. Hotkey Ctrl+Alt+K not registered (taken) |
+| 2026-12-17 | `python -m pytest -q` in app/ | 97 passed | Adds 5 Item-detail support tests (points, raw text, saved + encrypted lists, handled) |
+| 2026-12-17 | `kizuki app --demo --screenshot` with first item open | PASS | Two-pane Item detail renders as approved; fixed VIP label and an untrue "will suggest a rule change" line |
+| 2026-12-17 | phase0/check_b2_live_app.py (live) | PASS | 2 scans ok (23/27 chats); hotkey Ctrl+Alt+B registered; Teams already in front before each scan and unchanged after |

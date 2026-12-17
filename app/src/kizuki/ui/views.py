@@ -118,9 +118,25 @@ class BriefingView(QWidget):
         self.list.setContentsMargins(0, 0, 4, 0)
         self.list.setSpacing(8)
         self.scroll.setWidget(self.body)
-        outer.addWidget(self.scroll, 1)
+        self.row = QHBoxLayout()          # list on the left, Item detail on the right
+        self.row.setSpacing(12)
+        self.row.addWidget(self.scroll, 1)
+        outer.addLayout(self.row, 1)
+        self.cards = []
+
+    def select(self, entry) -> None:
+        for c in self.cards:
+            on = c.entry is entry
+            c.setStyleSheet("#card { border: 2px solid #0F6CBD; }" if on else "")
+
+    def remove(self, entry) -> None:
+        for c in list(self.cards):
+            if c.entry is entry:
+                self.cards.remove(c)
+                c.deleteLater()
 
     def _clear(self):
+        self.cards = []
         while self.list.count():
             w = self.list.takeAt(0).widget()
             if w:
@@ -154,6 +170,7 @@ class BriefingView(QWidget):
             for e in groups[p]:
                 card = EntryCard(e)
                 card.open_requested.connect(self.open_item.emit)
+                self.cards.append(card)
                 self.list.addWidget(card)
         self.list.addStretch(1)
 

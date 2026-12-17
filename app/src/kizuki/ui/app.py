@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, 
 from ..rules import RuleConfig
 from . import theme
 from .hotkey import GlobalHotkey
+from .detail import DetailPanel
 from .views import BriefingView, ScanOverlay, label
 from .worker import ScanWorker
 
@@ -102,6 +103,15 @@ class MainWindow(QMainWindow):
         self.pages = QStackedWidget()
         self.briefing = BriefingView()
         self.briefing.retry.connect(self.brief)
+        self.detail = DetailPanel()
+        self.briefing.row.addWidget(self.detail)
+        self.briefing.open_item.connect(self.open_item)
+        self.detail.closed.connect(lambda: self.briefing.select(None))
+        self.detail.mark_handled.connect(self._handled)
+        self.detail.correct.connect(self._correct)
+        self.detail.toggle_vip.connect(self._toggle_vip)
+        self.detail.ignore.connect(self._ignore)
+        self._store = None
         self.pages.addWidget(self.briefing)
         group = QButtonGroup(self)
         for i, (text, page) in enumerate([("Briefing", self.briefing),
@@ -132,6 +142,39 @@ class MainWindow(QMainWindow):
         lay.addWidget(label(note, "muted"))
         lay.addStretch(1)
         return w
+
+    # ---- Item detail actions (main-thread store; the scan thread has its own connection)
+    def store(self):
+        if self._store is None:
+            self._store = self.store_factory()
+        return self._store
+
+    def _vips(self) -> set:
+        from ..prefs import get_list
+        return set(get_list(self.store(), "vips"))
+
+    def open_item(self, entry):
+        self.briefing.select(entry)
+        freq = self.last[1].freq if self.last and self.last[1] else None
+        self.detail.show_entry(entry, freq=freq, is_vip=entry.item.sender in self._vips() or "VIP" in entry.ranking.reasons)
+
+    def _handled(self, entry):
+        if entry.item.id is not None:
+            self.store().mark_handled(entry.item.id, datetime.now())
+        self.briefing.remove(entry)
+        self.detail.hide()
+
+    def _correct(self, entry, priority):
+        if entry.item.id is not None:
+            self.store().correct_priority(entry.item.id, priority)
+
+    def _toggle_vip(self, entry, make):
+        from ..prefs import add_to_list, remove_from_list
+        (add_to_list if make else remove_from_list)(self.store(), "vips", entry.item.sender)
+
+    def _ignore(self, entry):
+        from ..prefs import add_to_list
+        add_to_list(self.store(), "ignore", entry.item.sender or entry.item.chat)
 
     def resizeEvent(self, e):
         self.overlay.setGeometry(self.centralWidget().rect())
@@ -177,6 +220,7 @@ class MainWindow(QMainWindow):
             return
         self._idle()
         self.last = (result, briefing)
+        self.detail.hide()
         self.briefing.show_result(result, briefing)
         if result.state == "ok":
             self.status.setText(f"· Last scan {datetime.now():%H:%M} · {result.chats_read} chats read")
@@ -265,6 +309,10 @@ def demo_data():
         it = Item(source="chat", sender=sender, chat=chat, preview=pv, raw_time_text=t,
                   unread_count=unread, is_direct=direct)
         it.is_new = True
+        kind = "チャット" if direct else "グループ チャット"
+        it.raw_text = f"{kind} {chat} 最後のメッセージ {'' if direct else sender + ': '}{pv} {t}"
+        if sender == "田中 花子":
+            it.unseen_count = 2
         items.append(it)
     b = build_briefing([(i, rank(i, cfg)) for i in items], {}, now)
     return ScanResult("ok", items=items, rows_read=40, chats_read=74, teams=4, unread=5, coverage_ok=True), b
@@ -281,8 +329,12 @@ def run(argv=None) -> int:
     app.setQuitOnLastWindowClosed(False)
     app.setStyleSheet(theme.QSS)
     from ..__main__ import default_db, open_store
-    win = MainWindow(lambda: open_store(Path(default_db())), RuleConfig(display_names=args.name or []),
-                     demo=demo_data if args.demo else None)
+    if args.demo:
+        from ..store import Store
+        factory = lambda: Store(Path(":memory:"))   # demo never touches your real data
+    else:
+        factory = lambda: open_store(Path(default_db()))
+    win = MainWindow(factory, RuleConfig(display_names=args.name or []), demo=demo_data if args.demo else None)
     hotkey = GlobalHotkey(app)
     hotkey.pressed.connect(win.brief)
     if QSystemTrayIcon.isSystemTrayAvailable():
@@ -298,8 +350,13 @@ def run(argv=None) -> int:
         def snap():
             win.grab().save(args.screenshot)
             app.quit()
+
+        def open_first():
+            if win.briefing.cards:
+                win.open_item(win.briefing.cards[0].entry)
         win.brief()
-        QTimer.singleShot(1500, snap)
+        QTimer.singleShot(800, open_first)
+        QTimer.singleShot(1800, snap)
     code = app.exec()
     hotkey.unregister()
     win.shutdown()

@@ -5,7 +5,11 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject, Signal
 
+import copy
+
+from ..frequency import FrequencyStats
 from ..pipeline import process_scan
+from ..prefs import load_rule_config
 from ..rules import RuleConfig
 from ..scan import ScanResult, scan
 
@@ -23,6 +27,7 @@ class ScanWorker(QObject):
         self._cancel = False
 
         self._com_ready = False
+        self.vips: set = set()
 
     def cancel(self) -> None:
         self._cancel = True
@@ -53,7 +58,11 @@ class ScanWorker(QObject):
             briefing = None
             if result.state == "ok":
                 self.stage.emit(3, result.chats_read)
-                briefing = process_scan(result.items, self._store_factory(), self._cfg, datetime.now())
+                store, now = self._store_factory(), datetime.now()
+                cfg = load_rule_config(store, base=copy.deepcopy(self._cfg))   # saved VIP/ignore lists
+                briefing = process_scan(result.items, store, cfg, now)
+                briefing.freq = FrequencyStats(store.observations(7, now), now)
+                self.vips = cfg.vips
             if not self._cancel:
                 self.finished.emit(result, briefing)
         except Exception as e:  # never crash the app on a scan
