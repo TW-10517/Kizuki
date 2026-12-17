@@ -276,8 +276,16 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Requirements:** REQ-009, REQ-004
 - **Priority:** P1
 - **Depends on:** T-028
-- **Status:** NEEDS REVIEW (user approval)
+- **Status:** DONE
+- **Test status:** approved by user 2026-12-17 (hotkey Ctrl+Alt+K still a proposal)
 - **Acceptance criteria:** user approves. Settings: hotkey (proposed Ctrl+Alt+K), theme, language, @mention names, Pause, Teams check (replaces "Re-calibrate", D-010), retention days, data folder, Clear all data. Tray: Now count, last scan, Brief me, Open, Pause, Settings, Quit
+
+### T-030 · Screen 1: First-run setup
+- **Requirements:** REQ-011
+- **Priority:** P1
+- **Depends on:** T-029
+- **Status:** NEEDS REVIEW (user approval)
+- **Acceptance criteria:** user approves; promises (chat list only, never opens a chat, stays on this PC); checks: Teams running, signed in, chat list readable, Teams language, message previews (with fix steps), @mention names; Check again; Finish only when checks pass. OCR and AI checks dropped (D-010, D-012). Open placeholder: exact Teams steps for previews (Phase 0 check 4)
 
 ### T-024 · Remaining screens in design order: scan overlay + error states · Settings + tray · First-run setup
 - **Priority:** P1
