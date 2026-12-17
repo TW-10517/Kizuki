@@ -55,3 +55,10 @@ Note: only 21 chats were found this time (74 earlier); 19 of 38 rows were offscr
 ### Follow-up: why 21 of 74 chats (check 6f)
 - Teams' chat tree is **virtualised**: it exposes only rows near the scroll position (visible part ≈28% of the list). The count per scan depends on where the list is scrolled.
 - The unread chat **is** marked in its name, by a leading "未読メッセージ". The parser rejected such rows (BUG-006, fixed). After the fix: unread_detected 1, matching the user's chat. The 6c–6e "no unread signal" result is withdrawn.
+
+### Check 6g: scroll the chat list through UI Automation (RISK-016), 2026-12-17
+| Run | Chats read | Unread | Time | Scroll restored | Foreground |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 72 unique | 1 | 5.6 s | Yes (76.6 → 76.6%) | Changed to Teams during the run: **cause unknown** (the user may have switched to Teams) |
+| 2 | 72 unique | 1 | 10.2 s | **No** | Teams was already in front before the run, so this proves nothing |
+Inconclusive: needs a controlled run with another window in front and Teams untouched.
