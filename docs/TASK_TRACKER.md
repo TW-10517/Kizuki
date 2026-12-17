@@ -230,17 +230,26 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 ### T-022 · Brand and icons: logo, app icon set, 3 tray states, colour and type sheet
 - **Requirements:** Plan v3 Brand
 - **Priority:** P1
-- **Status:** NEEDS REVIEW (user approval)
+- **Status:** DONE
+- **Test status:** approved by user 2026-12-17 (Windows 11 style, D-014)
 - **Acceptance criteria:** user approves the brand sheet
 
 ### T-023 · Screen 3: Briefing (home)
 - **Requirements:** REQ-007, REQ-011
 - **Priority:** P1
 - **Depends on:** T-022
-- **Status:** NEEDS REVIEW (user approval)
+- **Status:** DONE
+- **Test status:** approved by user 2026-12-17 (second version, D-014)
 - **Acceptance criteria:** user approves; shows Now/Today/FYI, raw previews, reason tags, "+N unread not seen", Brief me, Copy as text, Mark as handled
 
-### T-024 · Remaining screens in design order: Item detail · People & channels · scan overlay + error states · Settings + tray · First-run setup
+### T-025 · Screen 4: Item detail (side panel)
+- **Requirements:** REQ-007
+- **Priority:** P1
+- **Depends on:** T-023
+- **Status:** NEEDS REVIEW (user approval)
+- **Acceptance criteria:** user approves; shows latest message, unseen-unread note, score breakdown from the real rule points (rules.py), approx. frequency, correct priority (suggests a rule change), VIP / ignore, mark handled, raw chat-list text
+
+### T-024 · Remaining screens in design order: People & channels · scan overlay + error states · Settings + tray · First-run setup
 - **Priority:** P1
 - **Depends on:** T-023 approved
 - **Status:** BACKLOG
