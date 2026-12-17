@@ -51,3 +51,4 @@
 - B2 slice 4: Settings (changeable hotkey, @mention names, pause, Teams check, retention, open folder, Clear all data); BUG-009 fixed
 - B3: Ask box and answer panel in the app; Show in Teams locates the row read-only and draws a click-through highlight, or says where it is
 - B4: First-run setup on first launch, static no-network test, Kizuki.cmd launcher
+- D-020: dark theme and 日本語 interface out of v1 (backlog T-042)

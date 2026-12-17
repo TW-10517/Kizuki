@@ -44,3 +44,8 @@
 ## D-019 · Brief me hotkey is Ctrl+Alt+B (2026-12-17)
 - **Context:** Ctrl+Alt+K (proposed in T-029) is already registered by another app on the work PC (RISK-019); Win+Alt+K and Ctrl+Alt+Space too.
 - **Decision (user):** Ctrl+Alt+B ("B" for Brief). Registered and tested: one synthetic press reached Kizuki. Designs (Settings, Tray, Ask) updated. It becomes changeable in Settings (B2).
+
+## D-020 · Theme and app language are out of v1 (2026-12-17)
+- **Context:** The approved Settings screen shows Theme (System/Light/Dark) and App language (English/日本語). Neither was built in B2.
+- **Decision (user):** Drop both from v1. v1 ships light theme, English interface; it still reads Japanese and English Teams.
+- **Consequence:** Settings in the app has no Theme or App language rows; the design canvas still shows them (marked as later). Candidates for v1.1 (backlog T-042).

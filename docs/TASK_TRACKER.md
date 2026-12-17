@@ -355,9 +355,9 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Depends on:** T-038
 - **Status:** TESTING
 - **Files:** app/src/kizuki/ui/settings_view.py, ui/hotkey.py (parse, set_combo), prefs.py (retention, pause), ui/worker.py (store closed after each scan, retention applied); tests/test_settings_support.py, tests/test_ui_people.py
-- **Test status:** 6 new tests. Live on the work PC: hotkey changed to Ctrl+Shift+Space and back, Ctrl+Alt+K refused with the old key kept, pause unregisters and resume re-registers. Demo screenshot matches screen 6 except Theme and App language (not built, open question)
+- **Test status:** 6 new tests. Live on the work PC: hotkey changed to Ctrl+Shift+Space and back, Ctrl+Alt+K refused with the old key kept, pause unregisters and resume re-registers. Demo screenshot matches screen 6 (Theme and App language out of v1, D-020)
 - **Acceptance criteria:** hotkey changeable and saved; @mention names, pause, retention saved; Clear all data asks first and deletes the database; Teams check shows the last scan state
-- **Not built:** Theme (System/Light/Dark) and App language (English/日本語) from the approved design: waiting on user decision
+- **Out of v1 (D-020):** Theme and App language from the approved design
 
 ### T-040 · B3: Ask and point in the app
 - **Requirements:** REQ-012
@@ -378,6 +378,13 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Test status:** 4 setup tests, 4 no-network tests (only ai.py may import network code; AI refuses non-local hosts). Demo screenshot matches screen 1 (5 of 5 checks)
 - **Acceptance criteria:** first launch shows the checks from one read-only scan, Finish only when all pass, names saved; user runs it on the work PC
 - **Open:** exact Teams steps for turning previews back on (needs the user's Teams); installer (PyInstaller would be a new download, needs approval)
+
+### T-042 · v1.1: Dark theme and 日本語 interface
+- **Requirements:** — (out of v1, D-020)
+- **Priority:** P3
+- **Depends on:** v1 release
+- **Status:** BACKLOG
+- **Acceptance criteria:** Theme System/Light/Dark and App language English/日本語 in Settings, as in the approved screen 6
 
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011

@@ -40,6 +40,5 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 ## Next recommended actions
 
 1. User acceptance on the work PC: start with Kizuki.cmd; First-run, Brief me via Ctrl+Alt+B and tray, Item detail, People, Settings, ~20 Ask questions (≥18 right), Show in Teams highlight (T-036–T-041)
-2. Decide: Theme (dark) and 日本語 UI — build or drop from v1
-3. Decide: installer (approve PyInstaller download) or ship as folder + Kizuki.cmd
-4. Decide: T-027 (今すぐ as urgent keyword); give the exact Teams steps for turning previews back on
+2. Decide: installer (approve PyInstaller download) or ship as folder + Kizuki.cmd
+3. Decide: T-027 (今すぐ as urgent keyword); give the exact Teams steps for turning previews back on
