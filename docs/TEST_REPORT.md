@@ -35,3 +35,4 @@
 | 2026-12-17 | `kizuki app --demo --first-run --screenshot` | PASS | First-run setup renders as approved; Finish enabled at 5 of 5 |
 | 2026-12-17 | `Setup.cmd` (offline) then demo in app\.venv | PASS | 7 packages from wheels\, no internet; pythoncom, pywinauto, PySide6, rapidfuzz import; demo window rendered |
 | 2026-12-17 | `python -m pytest -q` in app/ | 123 passed | Adds 今すぐ default test (D-022); People tests use 早めに as the custom keyword |
+| 2026-12-17 | phase0/check_b4_e2e.py (live, counts only, temp database) | PARTIAL | Scan ok, 48 chats, coverage ok, 0 now / 16 today / 23 FYI. Ask: What needs me? 16 (= Now+Today), urgent today 0, Unread 8, 今日の未読 8, 確認 3, 至急 0. Show in Teams: Teams was minimised, so no highlight. Teams front → not front, not minimised → minimised (BUG-010, cause unknown). No errors |
