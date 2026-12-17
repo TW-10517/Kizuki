@@ -321,6 +321,16 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Test status:** 24 unit tests (11 question shapes JP/EN; names, keywords, needs me, urgent, unread, today; from-me; hostile text; partial coverage). Live counts-only: needs me 7 (= briefing), unread 6, today 13, 1.8–3.7 s (one cold run 31 s, RISK-018)
 - **Acceptance criteria:** ≥18 of 20 sample questions answered right **on the user's real chats** (user judges; Claude can't see names); answer ≤3 s from the latest scan
 
+### T-036 · B2 slice 1: window shell, Briefing on live scan, overlay, states, tray, hotkey
+- **Requirements:** REQ-011, REQ-004 (no network added)
+- **Priority:** P0
+- **Depends on:** T-034
+- **Status:** TESTING
+- **Files:** app/src/kizuki/ui/ (theme, worker, hotkey, views, app), `python -m kizuki app [--demo]`, phase0/check_b2_live_app.py
+- **Test status:** demo screenshot checked (made-up data only). Live: 2 Brief me runs through the real window, ok, 23 chats, Teams stayed minimised and never in front, tray works. Hotkey NOT registered: Ctrl+Alt+K taken (RISK-019). 92/92 unit tests
+- **Acceptance criteria:** full Brief me flow from the hotkey and the tray on the work PC; user sees their real briefing and confirms it matches the approved screen
+- **Next slices:** Item detail, People & channels, Settings, error-state live checks with the user
+
 ### T-030 · Screen 1: First-run setup
 - **Requirements:** REQ-011
 - **Priority:** P1

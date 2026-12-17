@@ -1,0 +1,306 @@
+"""Kizuki desktop app (B2): main window, tray menu, global hotkey, Brief me flow.
+
+Run: `python -m kizuki app` (live) or `python -m kizuki app --demo` (made-up data, no Teams).
+Reading Teams is the same read-only scan() as the command line (D-010): nothing is clicked,
+typed, focused or scrolled in Teams.
+"""
+from __future__ import annotations
+
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
+from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPainterPath, QPixmap
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, QMainWindow, QMenu,
+                               QPushButton, QStackedWidget, QSystemTrayIcon, QToolButton, QVBoxLayout,
+                               QWidget)
+
+from ..rules import RuleConfig
+from . import theme
+from .hotkey import GlobalHotkey
+from .views import BriefingView, ScanOverlay, label
+from .worker import ScanWorker
+
+
+def logo_icon(size: int = 64, dot: bool = False) -> QIcon:
+    """The approved bubble-and-eye logo, drawn in code (no image files)."""
+    pm = QPixmap(size, size)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    s = size / 32
+    bubble = QPainterPath()
+    bubble.addRoundedRect(QRectF(3 * s, 4 * s, 26 * s, 18 * s), 3 * s, 3 * s)
+    tail = QPainterPath()
+    tail.moveTo(8 * s, 21 * s); tail.lineTo(8 * s, 27 * s); tail.lineTo(14 * s, 21 * s); tail.closeSubpath()
+    p.fillPath(bubble.united(tail), QColor(theme.ACCENT))
+    eye = QPainterPath()
+    eye.moveTo(8.5 * s, 13 * s)
+    eye.cubicTo(QPointF(10.8 * s, 9.8 * s), QPointF(13.3 * s, 8.4 * s), QPointF(16 * s, 8.4 * s))
+    eye.cubicTo(QPointF(18.7 * s, 8.4 * s), QPointF(21.2 * s, 9.8 * s), QPointF(23.5 * s, 13 * s))
+    eye.cubicTo(QPointF(21.2 * s, 16.2 * s), QPointF(18.7 * s, 17.6 * s), QPointF(16 * s, 17.6 * s))
+    eye.cubicTo(QPointF(13.3 * s, 17.6 * s), QPointF(10.8 * s, 16.2 * s), QPointF(8.5 * s, 13 * s))
+    p.fillPath(eye, QColor("white"))
+    p.setBrush(QColor(theme.ACCENT)); p.setPen(Qt.NoPen)
+    p.drawEllipse(QPointF(16 * s, 13 * s), 2.4 * s, 2.4 * s)
+    if dot:
+        p.setBrush(QColor("#C4314B"))
+        p.drawEllipse(QPointF(26 * s, 6 * s), 5 * s, 5 * s)
+    p.end()
+    return QIcon(pm)
+
+
+class MainWindow(QMainWindow):
+    scan_requested = Signal()
+    scan_done = Signal(object, object)   # ScanResult, Briefing or None
+
+    def __init__(self, store_factory, cfg: RuleConfig, demo=None):
+        super().__init__()
+        self.store_factory, self.cfg, self.demo = store_factory, cfg, demo
+        self.thread = None
+        self.worker = None
+        self.busy = False
+        self.last = None
+        self.setWindowTitle("Kizuki")
+        self.setWindowIcon(logo_icon())
+        self.resize(1100, 760)
+        root = QWidget(objectName="ground")
+        v = QVBoxLayout(root)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(0)
+
+        bar = QWidget(objectName="commandBar")
+        bar.setFixedHeight(52)
+        b = QHBoxLayout(bar)
+        b.setContentsMargins(16, 6, 16, 6)
+        logo = QLabel()
+        logo.setPixmap(logo_icon(22).pixmap(22, 22))
+        b.addWidget(logo)
+        name = QLabel("Kizuki")
+        name.setStyleSheet("font-weight:600; font-size:14px;")
+        b.addWidget(name)
+        self.status = label("· No scan yet", "muted")
+        self.status.setStyleSheet("font-size:13px; color:#616161;")
+        b.addWidget(self.status)
+        b.addStretch(1)
+        self.brief_btn = QPushButton("Brief me")
+        self.brief_btn.setObjectName("primary")
+        self.brief_btn.setToolTip("Read the Teams chat list now")
+        self.brief_btn.clicked.connect(self.brief)
+        b.addWidget(self.brief_btn)
+        v.addWidget(bar)
+
+        body = QHBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(0)
+        rail = QWidget(objectName="rail")
+        rail.setFixedWidth(72)
+        r = QVBoxLayout(rail)
+        r.setContentsMargins(4, 8, 4, 8)
+        r.setSpacing(4)
+        self.pages = QStackedWidget()
+        self.briefing = BriefingView()
+        self.briefing.retry.connect(self.brief)
+        self.pages.addWidget(self.briefing)
+        group = QButtonGroup(self)
+        for i, (text, page) in enumerate([("Briefing", self.briefing),
+                                          ("People", self._placeholder("People & channels", "Next B2 slice")),
+                                          ("Settings", self._placeholder("Settings", "Next B2 slice"))]):
+            if i:
+                self.pages.addWidget(page)
+            btn = QToolButton(objectName="railButton", text=text, checkable=True)
+            btn.setFixedSize(64, 52)
+            btn.clicked.connect(lambda _=False, w=page: self.pages.setCurrentWidget(w))
+            group.addButton(btn)
+            r.addWidget(btn)
+            if i == 0:
+                btn.setChecked(True)
+        r.addStretch(1)
+        body.addWidget(rail)
+        body.addWidget(self.pages, 1)
+        v.addLayout(body, 1)
+        self.setCentralWidget(root)
+        self.overlay = ScanOverlay(root)
+        self.overlay.cancel.connect(self.cancel_scan)
+
+    def _placeholder(self, title, note):
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.setContentsMargins(24, 20, 24, 20)
+        lay.addWidget(label(title, "h1"))
+        lay.addWidget(label(note, "muted"))
+        lay.addStretch(1)
+        return w
+
+    def resizeEvent(self, e):
+        self.overlay.setGeometry(self.centralWidget().rect())
+        super().resizeEvent(e)
+
+    # ---- Brief me flow
+    # UI Automation is COM: every call must come from the same thread that first used it.
+    # So one scan thread lives as long as the window, and the main thread never touches Teams.
+    def _ensure_worker(self):
+        if self.worker is not None:
+            return
+        self.thread = QThread(self)
+        self.worker = ScanWorker(self.store_factory, self.cfg, demo=self.demo)
+        self.worker.moveToThread(self.thread)
+        self.scan_requested.connect(self.worker.run)
+        self.worker.stage.connect(self.overlay.set_stage)
+        self.worker.finished.connect(self._done)
+        self.worker.failed.connect(self._failed)
+        self.thread.start()
+
+    def brief(self) -> None:
+        if self.busy:
+            return
+        self.busy = True
+        self.show_window()
+        self.pages.setCurrentWidget(self.briefing)
+        self.brief_btn.setEnabled(False)
+        self.overlay.setGeometry(self.centralWidget().rect())
+        self.overlay.set_stage(1, 0)
+        self.overlay.show()
+        self.overlay.raise_()
+        self._ensure_worker()
+        self.worker.reset()
+        self.scan_requested.emit()
+
+    def _idle(self):
+        self.busy = False
+        self.overlay.hide()
+        self.brief_btn.setEnabled(True)
+
+    def _done(self, result, briefing):
+        if not self.busy:   # cancelled: drop the late result
+            return
+        self._idle()
+        self.last = (result, briefing)
+        self.briefing.show_result(result, briefing)
+        if result.state == "ok":
+            self.status.setText(f"· Last scan {datetime.now():%H:%M} · {result.chats_read} chats read")
+        else:
+            self.status.setText(f"· Last scan {datetime.now():%H:%M} · not read")
+        self.scan_done.emit(result, briefing)
+
+    def _failed(self, err: str):
+        self._idle()
+        self.status.setText("· Scan failed")
+        from ..scan import ScanResult
+        self.briefing.show_result(ScanResult("chat_list_not_showing", detail=err), None)
+
+    def cancel_scan(self):
+        if self.worker:
+            self.worker.cancel()
+        self._idle()
+
+    def shutdown(self):
+        if self.thread is not None:
+            self.thread.quit()
+            self.thread.wait(10000)
+
+    def show_window(self):
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def closeEvent(self, e):  # closing the window keeps Kizuki in the tray
+        if QSystemTrayIcon.isSystemTrayAvailable() and not getattr(self, "_quitting", False):
+            e.ignore()
+            self.hide()
+        else:
+            super().closeEvent(e)
+
+
+class Tray(QSystemTrayIcon):
+    def __init__(self, win: MainWindow, hotkey_text: str):
+        super().__init__(logo_icon(32))
+        self.win = win
+        self.setToolTip("Kizuki")
+        m = QMenu()
+        self.header = QAction("No scan yet", m)
+        self.header.setEnabled(False)
+        m.addAction(self.header)
+        m.addSeparator()
+        m.addAction(f"Brief me\t{hotkey_text}", win.brief)
+        m.addAction("Open Kizuki", win.show_window)
+        m.addSeparator()
+        m.addAction("Quit", self.quit)
+        self.setContextMenu(m)
+        self.menu = m
+        self.activated.connect(lambda reason: win.show_window()
+                               if reason == QSystemTrayIcon.Trigger else None)
+
+    def update_from(self, result, briefing):
+        now = briefing.counts["now"] if briefing else 0
+        self.setIcon(logo_icon(32, dot=now > 0))
+        when = f"Last scan {datetime.now():%H:%M}"
+        self.header.setText(f"{now} need you now · {when}" if result.state == "ok" else f"Not read · {when}")
+        self.setToolTip(f"Kizuki · {self.header.text()}")
+
+    def quit(self):
+        self.win._quitting = True
+        QApplication.instance().quit()
+
+
+def demo_data():
+    """Made-up names only (design mock data), so screens can be checked without Teams."""
+    from ..briefing import build_briefing
+    from ..models import Item
+    from ..rules import rank
+    from ..scan import ScanResult
+    now = datetime.now()
+    rows = [
+        ("田中 花子", "田中 花子", "至急：出荷数の確認お願いします。今日中に返事ください", "10:14", 1, True),
+        ("Watanabe Ken", "Project-X 定例", "@Gokul can you check the PR before lunch?", "9:50", 2, False),
+        ("鈴木 一郎", "鈴木 一郎", "今すぐ電話できますか？", "9:41", 1, True),
+        ("伊藤 さくら", "伊藤 さくら", "資料を共有しました。確認お願いします", "9:12", 1, True),
+        ("Sato Ryo", "General", "忘年会の出欠を金曜までに", "昨日", 3, False),
+        ("Kato Takeshi", "Kato Takeshi", "了解です、ありがとうございます", "8:40", 0, True),
+    ]
+    cfg = RuleConfig(display_names=["Gokul"], vips={"田中 花子"})
+    items = []
+    for sender, chat, pv, t, unread, direct in rows:
+        it = Item(source="chat", sender=sender, chat=chat, preview=pv, raw_time_text=t,
+                  unread_count=unread, is_direct=direct)
+        it.is_new = True
+        items.append(it)
+    b = build_briefing([(i, rank(i, cfg)) for i in items], {}, now)
+    return ScanResult("ok", items=items, rows_read=40, chats_read=74, teams=4, unread=5, coverage_ok=True), b
+
+
+def run(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(prog="kizuki app")
+    ap.add_argument("--demo", action="store_true", help="made-up data, no Teams")
+    ap.add_argument("--name", action="append")
+    ap.add_argument("--screenshot", help="demo only: save the window to this PNG and exit")
+    args = ap.parse_args(argv)
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    app.setQuitOnLastWindowClosed(False)
+    app.setStyleSheet(theme.QSS)
+    from ..__main__ import default_db, open_store
+    win = MainWindow(lambda: open_store(Path(default_db())), RuleConfig(display_names=args.name or []),
+                     demo=demo_data if args.demo else None)
+    hotkey = GlobalHotkey(app)
+    hotkey.pressed.connect(win.brief)
+    if QSystemTrayIcon.isSystemTrayAvailable():
+        app.tray = Tray(win, hotkey.text)
+        win.scan_done.connect(app.tray.update_from)
+        app.tray.show()
+    win.show()
+    if args.screenshot:
+        if not args.demo:
+            raise SystemExit("--screenshot is for --demo only (never capture real chats)")
+        from PySide6.QtCore import QTimer
+
+        def snap():
+            win.grab().save(args.screenshot)
+            app.quit()
+        win.brief()
+        QTimer.singleShot(1500, snap)
+    code = app.exec()
+    hotkey.unregister()
+    win.shutdown()
+    return code

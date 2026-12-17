@@ -91,6 +91,12 @@ def main(argv=None) -> int:
     a.add_argument("question")
     a.add_argument("--name", action="append", help="your name as colleagues write it (for @mentions)")
     a.add_argument("--counts-only", action="store_true", help="print numbers only, no names or text")
+    sub.add_parser("app", help="open the Kizuki window (add --demo for made-up data)", add_help=False)
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["app"]:
+        from .ui.app import run
+        return run(argv[1:])
     args = p.parse_args(argv)
     return brief(args) if args.cmd == "brief" else ask(args)
 

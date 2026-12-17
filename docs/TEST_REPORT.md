@@ -18,3 +18,5 @@
 | 2026-12-17 | phase0/check_b1_ten_scans.py (live, B1 gate) | PASS | 10/10 ok; unread 2 every scan; Teams never activated; minimised unchanged; 1.25–2.16 s; new items 17, 0, 0, 1, 0… |
 | 2026-12-17 | `python -m pytest -q` in app/ | 92 passed | Adds 24 question-matcher tests (T-035), including BUG-007 regression |
 | 2026-12-17 | `python -m kizuki ask "<q>" --counts-only` (live) | PASS (counts) | needs me 7, unread 6, today 13, 見積 0; 1.8–4.2 s; one first run 31 s (RISK-018). Correctness of answers needs the user |
+| 2026-12-17 | `python -m kizuki app --demo --screenshot` | PASS | Briefing screen renders with made-up data: command bar, rail, Now/Today/FYI cards, reason chips, unread badges |
+| 2026-12-17 | phase0/check_b2_live_app.py (live window) | FAIL → fixed → PASS | First: COM 0x8001010D + crash (BUG-008). After fix: 2 scans ok, 23 chats, Teams minimised and not in front. Hotkey Ctrl+Alt+K not registered (taken) |

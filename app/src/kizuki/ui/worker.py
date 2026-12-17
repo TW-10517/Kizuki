@@ -1,0 +1,60 @@
+"""Runs one scan off the UI thread. Read-only: same scan() as the command line (D-010)."""
+from __future__ import annotations
+
+from datetime import datetime
+
+from PySide6.QtCore import QObject, Signal
+
+from ..pipeline import process_scan
+from ..rules import RuleConfig
+from ..scan import ScanResult, scan
+
+
+class ScanWorker(QObject):
+    stage = Signal(int, int)            # step (1 found Teams, 2 reading, 3 sorting), chats so far
+    finished = Signal(object, object)   # ScanResult, Briefing or None
+    failed = Signal(str)
+
+    def __init__(self, store_factory, cfg: RuleConfig, demo=None):
+        super().__init__()
+        self._store_factory = store_factory
+        self._cfg = cfg
+        self._demo = demo               # callable returning (ScanResult, Briefing) for --demo
+        self._cancel = False
+
+        self._com_ready = False
+
+    def cancel(self) -> None:
+        self._cancel = True
+
+    def reset(self) -> None:
+        self._cancel = False
+
+    def run(self) -> None:
+        try:
+            if self._demo is not None:
+                self.stage.emit(1, 0)
+                result, briefing = self._demo()
+                self.stage.emit(3, result.chats_read)
+                self.finished.emit(result, briefing)
+                return
+            if not self._com_ready:  # UI Automation is COM: initialise it once, on this thread
+                try:
+                    import pythoncom
+                    pythoncom.CoInitialize()
+                except Exception:
+                    pass
+                self._com_ready = True
+            self.stage.emit(1, 0)
+            result: ScanResult = scan()
+            if self._cancel:
+                return
+            self.stage.emit(2, result.chats_read)
+            briefing = None
+            if result.state == "ok":
+                self.stage.emit(3, result.chats_read)
+                briefing = process_scan(result.items, self._store_factory(), self._cfg, datetime.now())
+            if not self._cancel:
+                self.finished.emit(result, briefing)
+        except Exception as e:  # never crash the app on a scan
+            self.failed.emit(f"{type(e).__name__}: {e}")

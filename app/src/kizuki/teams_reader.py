@@ -143,13 +143,36 @@ def parse_names(names: list[str]) -> list[Item]:
 
 
 # ---------------------------------------------------------------- Windows only
-def find_teams_window(title_regex: str = r".*Microsoft Teams.*"):  # pragma: no cover
-    from pywinauto import Desktop
+def teams_window_handles(title_regex: str = r".*Microsoft Teams.*") -> list[int]:  # pragma: no cover
+    """Top-level windows that look like the Teams main window, found with plain Win32 calls.
+
+    Doesn't enumerate through UI Automation, so it never calls into other apps' (or Kizuki's
+    own) UI threads. Visible windows come first.
+    """
+    import ctypes
+    import ctypes.wintypes as wt
+    u = ctypes.windll.user32
     rx = re.compile(title_regex)
-    for w in Desktop(backend="uia").windows():
+    found = []
+
+    def cb(h, _):
+        n = u.GetWindowTextLengthW(h)
+        if n:
+            b = ctypes.create_unicode_buffer(n + 1)
+            u.GetWindowTextW(h, b, n + 1)
+            if rx.match(b.value):
+                found.append((0 if u.IsWindowVisible(h) else 1, h))
+        return True
+    u.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, wt.HWND, wt.LPARAM)(cb), 0)
+    return [h for _, h in sorted(found)]
+
+
+def find_teams_window(title_regex: str = r".*Microsoft Teams.*"):  # pragma: no cover
+    from pywinauto.controls.uiawrapper import UIAWrapper
+    from pywinauto.uia_element_info import UIAElementInfo
+    for h in teams_window_handles(title_regex):
         try:
-            if rx.match(w.window_text()):
-                return w
+            return UIAWrapper(UIAElementInfo(h))
         except Exception:
             continue
     return None
