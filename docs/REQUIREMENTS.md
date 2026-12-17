@@ -11,7 +11,7 @@ Source: Plan v3 (Claude Doc), 16 Dec 2026. Full detail lives there; this file ho
 | REQ-005 | Read Activity feed, Chat list (Unread incl. Muted) and Channels list | Must | All three captured in 10 live scans |
 | REQ-006 | Japanese + English OCR | Must | Sender, chat, time exact in ≥95% of 50 labelled items |
 | REQ-007 | Rules set priority Now / Today / FYI | Must | ≥9/10 true Now caught; ≥27/30 overall |
-| REQ-008 | Local AI summaries for Now and Today, batched | Should | Batched call ≤30 s; no untrue claims; hostile text not obeyed |
+| REQ-008 | Local AI summaries for Now and Today, batched — **deferred to v2 (D-012)** | Should (v2) | Batched call ≤30 s; no untrue claims; hostile text not obeyed |
 | REQ-009 | Encrypted local storage, 30-day retention, secure deletion | Must | Storage and clean-up tests pass |
 | REQ-010 | Briefing within 60 s (AI) / 20 s (rules only); Teams in front ≤15 s | Should | Speed test on a 30-item scan |
 | REQ-011 | Error states: Teams closed, signed out, previews off, blank capture, layout changed, AI down, blocked by security software | Must | Each state shown, never a false "Nothing new" |

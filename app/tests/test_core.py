@@ -308,6 +308,14 @@ def test_pipeline_rules_only_when_ai_down(tmp_path):
     assert b.groups["today"][0].summary == "" and "AI unavailable" in b.to_text()
 
 
+def test_pipeline_rules_only_v1_has_no_ai_note(tmp_path):
+    """D-012: v1 ships rules-only. No engine = raw previews, no "AI off" warning, logged as rules-only."""
+    s = Store(tmp_path / "k.db")
+    b = process_scan([chat("Sato", "PR見てください")], s, CFG, NOW)
+    text = b.to_text()
+    assert "PR見てください" in text and "AI" not in text and b.ai_error == ""
+
+
 def test_handled_items_hidden():
     it = chat("Sato", "x")
     [it] = detect_new([it], {}, NOW)

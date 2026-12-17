@@ -9,7 +9,7 @@ Approved scope: Plan v3 (Claude Doc "Kizuki – Teams Briefing Agent: Plan v3"),
 | 1 Capture | Capture module | 10 live scans, no chat read | 2–3 | Not started |
 | 2 Read | OCR + parser + new detection | OCR and new-detection tests | 2 | Not started |
 | 3 Sort | Rules, VIP/ignore, frequency | Rules test | 1–2 | Not started |
-| 4 Summarise | Batched local AI + fallback | Truthfulness, hostile text, speed | 1–2 | Not started |
+| 4 Summarise | **Moved to v2 (D-012).** v1 shows raw previews | — | — | Deferred |
 | 5 App | PySide6 screens, tray, hotkey | Full Brief me flow | 3–4 | Not started |
 | 6 Polish | Settings, encrypted store, installer | Clean install; leak and clean-up tests | 1–2 | Not started |
 

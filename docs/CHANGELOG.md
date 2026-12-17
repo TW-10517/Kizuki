@@ -30,4 +30,5 @@
 - Check 7b run looked like a PASS for qwen2.5:3b (D-011); live T-020 runs then showed cache-assisted timing and chat mix-ups, so T-008 is back to NEEDS REVIEW
 - app/ai.py: verified prompt ported from check_7b, keep_alive + warm_up, batches of 5 (52/52 tests)
 - Check 6b run: live reading works with Teams in the background; unread detection unproven
-- Next task: user decides how to handle AI summaries (T-008); user reviews briefing_live.txt and runs manual checks 1–2
+- D-012: v1 is rules-only; AI summaries (REQ-008, T-008) moved to v2. Pipeline skips AI when no engine is set (T-021, 53/53 tests)
+- Next task: user reviews briefing_live.txt and runs manual checks 1–2

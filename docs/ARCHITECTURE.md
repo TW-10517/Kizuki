@@ -8,7 +8,7 @@ Source: Plan v3 (Claude Doc), section "Technical architecture". Summary:
 | ocr | Tiled Japanese + English OCR | winrt-Windows.Media.Ocr |
 | parser | Items, new detection, unread_increase frequency | Python, rapidfuzz |
 | rules | Points → Now / Today / FYI with reasons | Python |
-| ai | Batched summaries for Now / Today | Ollama on 127.0.0.1 |
+| ai | Batched summaries for Now / Today. **Not used in v1 (D-012)**: pipeline runs with engine=None | Ollama on 127.0.0.1 (v2) |
 | store | Encrypted local data, 30-day retention | SQLite + SQLCipher (fallback DPAPI fields) |
 | ui | 6 screens, tray, hotkey | PySide6 |
 

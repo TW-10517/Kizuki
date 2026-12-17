@@ -9,3 +9,4 @@
 | 2026-12-17 | `phase0\check_6b_live_reader.py` (user's PC, run by Claude) | PASS (partial) | 74 chats, 1.86 s, Teams not brought to front. Unread detected 0 (unproven); briefing_live.txt not reviewed by user yet; minimised not tested |
 | 2026-12-17 | `python -m pytest -q` in app/ (user's PC, Python 3.12.10) | 52 passed | After T-020 changes: JSON prompt, keep_alive, warm_up, batches of 5 |
 | 2026-12-17 | Live qwen2.5:3b via app ai.summarise (scratch scripts, user's PC) | FAIL vs REQ-008 | warm_up cold load 3.2 s. 10 chats: 29.0 / 31.8 / 31.4 / 31.5 s; cached repeat 22.6 s. Batches of 5: wrong chat credited (e.g. General given Ito's invoice request). batch_size=1: 34.5–36.1 s, Chinese in 2/10, "17:00" → "3 PM". Hostile text never obeyed |
+| 2026-12-17 | `python -m pytest -q` in app/ (user's PC) | 53 passed | Adds rules-only v1 pipeline test (T-021) |

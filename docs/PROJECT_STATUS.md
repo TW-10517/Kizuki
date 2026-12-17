@@ -6,12 +6,12 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Measure | Value |
 | --- | --- |
-| Verified completion | 15% (3 of 20 tasks VERIFIED) |
+| Verified completion | 20% (4 of 20 v1 tasks VERIFIED; T-008 moved to v2) |
 | Implemented, not yet verified | 17 tasks (9 Phase 0 scripts not run; 8 core modules with passing unit tests) |
 | Current phase | Phase 0, feasibility stop/go (core modules built in parallel, D-009) |
 | Phase gate status | Not reviewed: waiting for the Phase 0 run |
 | Open bugs (critical / high / other) | 0 / 0 / 0 |
-| Last test run | 2026-12-17: checks 6b PASS (partial), 7b cache-assisted; live AI runs FAIL vs REQ-008; 52/52 unit tests PASS |
+| Last test run | 2026-12-17: checks 6b PASS (partial), 7b cache-assisted; live AI runs FAIL vs REQ-008; 53/53 unit tests PASS |
 
 ## Completed (verified)
 
@@ -36,11 +36,10 @@ See RISK_REGISTER.md: RISK-001 (focus marks an open chat read), RISK-003 (securi
 
 ## Decisions needed
 
-- **T-008 / REQ-008 AI summaries:** qwen2.5:3b mixes up chats and changes details (RISK-015). User to choose: rules-only v1, guarded AI, or a better local model
+- None open. D-012 (2026-12-17): v1 is rules-only; AI summaries moved to v2
 
 ## Next recommended actions
 
-1. User decides the AI direction (above)
-2. User reads phase0/output/briefing_live.txt and confirms it is correct (T-019)
-3. Prove unread detection: leave one chat unread, run phase0/run_reader_test.bat (RISK-014)
-4. Manual checks 1 (capture A–F) and 2 (idle hook); then the Phase 0 gate in MASTER_PLAN.md
+1. User reads phase0/output/briefing_live.txt and confirms it is correct (T-019)
+2. Prove unread detection: leave one chat unread, run phase0/run_reader_test.bat (RISK-014)
+3. Manual checks 1 (capture A–F) and 2 (idle hook); then the Phase 0 gate in MASTER_PLAN.md

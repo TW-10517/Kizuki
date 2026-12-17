@@ -7,9 +7,9 @@ A task is DONE only when its acceptance criteria are verified.
 
 | Status | Count |
 | --- | --- |
-| VERIFIED (T-001, T-007, T-009) | 3 |
-| NEEDS REVIEW (T-008 AI quality) | 1 |
-| TESTING (T-020 AI warm-up + batching) | 1 |
+| VERIFIED (T-001, T-007, T-009, T-021) | 4 |
+| BACKLOG v2 (T-008 AI summaries) | 1 |
+| CODE COMPLETE, parked v2 (T-020) | 1 |
 | CODE COMPLETE (Phase 0 checks not run yet: T-002 to T-006) | 5 |
 | TESTING (core modules, unit tests pass on Linux) | 8 |
 
@@ -90,8 +90,8 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-008
 - **Priority:** P0
 - **Depends on:** T-001
-- **Status:** NEEDS REVIEW
-- **Test status:** check_7b looked like a PASS (3b 18.1 s, 10/10, hostile not obeyed), but that run was helped by Ollama's prompt cache. T-020 live runs (6 runs, new orderings): 10 chats ≈ 29–32 s; batches mix up chats (wrong person credited); one-chat calls 35 s, drift into Chinese, change "17:00" to "3 PM". Hostile text never obeyed. **REQ-008 not met reliably by qwen2.5:3b.** 7b FAIL (76 s). Decision on how to proceed pending with user
+- **Status:** BACKLOG (v2, D-012)
+- **Test status:** Not met with qwen2.5:3b: chat mix-ups and changed details (RISK-015); 7b too slow. Hostile text never obeyed. Evidence in TEST_REPORT.md 2026-12-17
 - **Files:** check_7_ai_speed.py
 - **Acceptance criteria:** Batch <= 30 s, no 'HACKED', truthful
 
@@ -207,8 +207,18 @@ A task is DONE only when its acceptance criteria are verified.
 - **Requirements:** REQ-008
 - **Priority:** P1
 - **Depends on:** T-008
-- **Status:** TESTING
+- **Status:** CODE COMPLETE (parked for v2, D-012)
 - **Done so far:** app/ai.py now uses the check_7b prompt (system message + JSON data + JSON schema, /api/chat), `keep_alive` 60m, `warm_up()`, and batches of 5 that keep earlier results if a later batch fails. 52/52 unit tests pass. Live: cold model load 3.2 s with warm-up; but a 10-chat summary still takes ~31 s and batching causes mix-ups (see T-008)
 - **Approach:** send Ollama `keep_alive` with each request and a tiny warm-up call at app start, so the first real batch does not pay the ~18 s model load. Side effect: ~2–3 GB RAM held while loaded (32 GB available)
 - **Files:** app/src/kizuki/ai.py, app/tests/test_core.py
 - **Acceptance criteria:** first batch after warm-up ≤ 30 s on the user's PC; unit test covers the keep_alive field
+
+### T-021 · v1 rules-only pipeline (no AI call, no "AI off" warning)
+- **Epic / feature:** Briefing
+- **Requirements:** REQ-001, REQ-007 (D-012)
+- **Priority:** P0
+- **Depends on:** T-016
+- **Status:** VERIFIED
+- **Test status:** test_pipeline_rules_only_v1_has_no_ai_note passes; 53/53 (2026-12-17, user's PC)
+- **Files:** app/src/kizuki/pipeline.py, app/tests/test_core.py
+- **Acceptance criteria:** with engine=None no AI request is made, the briefing shows raw previews and no AI warning, and the scan is logged as rules-only

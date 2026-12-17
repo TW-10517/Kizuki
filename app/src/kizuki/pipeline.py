@@ -22,7 +22,8 @@ def process_scan(items: list[Item], store: Store, cfg: RuleConfig, now: datetime
         freq = FrequencyStats(store.observations(7, now), now)
         pairs = [(it, rank(it, cfg, freq)) for it in items]
         new_pairs = [(it, r) for it, r in pairs if it.is_new]
-        summaries, err, _ = ai.summarise(chats_to_summarise(new_pairs), engine)
+        # D-012: v1 is rules-only (engine=None): no AI call and no "AI off" warning.
+        summaries, err = ({}, None) if engine is None else ai.summarise(chats_to_summarise(new_pairs), engine)[:2]
         for it, r in pairs:
             store.add_item(scan_id, it, r, now)
         model = getattr(engine, "model", "") if engine else ""
