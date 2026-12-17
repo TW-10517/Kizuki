@@ -6,7 +6,7 @@ As of: 2026-12-17 · Updated by: Claude
 
 | Measure | Value |
 | --- | --- |
-| Verified completion | 64% (18 of 28 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
+| Verified completion | 63% (17 of 27 v1 tasks VERIFIED or DONE). Excluded: T-008, T-020 (v2); T-024 (umbrella); T-002, T-003, T-005, T-006 (retired, D-017) |
 | Implemented, not yet verified | 16 tasks: T-002–T-006 Phase 0 checks not run; T-010–T-019 TESTING (53/53 unit tests pass on the user's PC) |
 | Current phase | B1 Reader service PASS. Next: B2 App shell (blocked on PySide6, RISK-017) |
 | Phase gate status | Phase 0: CONDITIONAL PASS (full, 2026-12-17). Phase D: PASS (all 7 screens approved) |
