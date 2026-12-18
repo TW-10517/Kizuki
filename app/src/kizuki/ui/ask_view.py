@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QPushButton, QVBox
 from ..ask import answer
 from ..rules import rank
 from . import theme
-from .views import Avatar, label
+from .views import Avatar, badge, label
 
 TRY = ["What needs me?", "Anything urgent today?", "Unread?", "田中さんから何か来てる？"]
 
@@ -20,11 +20,10 @@ def ranked_pairs(items, cfg, freq=None):
 
 class AskBox(QLineEdit):
     def __init__(self):
-        super().__init__(placeholderText="Ask about Teams…  e.g. What needs me?")
+        super().__init__(placeholderText="Ask, for example: What needs me today?", objectName="askBox")
         self.setClearButtonEnabled(True)
-        self.setMinimumWidth(320)
-        self.setStyleSheet("QLineEdit { border:1px solid #D1D1D1; border-radius:6px; padding:5px 10px; "
-                           "background:white; font-size:13px; }")
+        self.setMinimumWidth(360)
+        self.addAction(theme.glyph_icon("search", 16, theme.TEXT2), QLineEdit.LeadingPosition)
 
 
 class AnswerPanel(QFrame):
@@ -35,8 +34,8 @@ class AnswerPanel(QFrame):
     def __init__(self):
         super().__init__(objectName="card")
         self.lay = QVBoxLayout(self)
-        self.lay.setContentsMargins(16, 12, 16, 12)
-        self.lay.setSpacing(8)
+        self.lay.setContentsMargins(20, 14, 12, 12)
+        self.lay.setSpacing(6)
         self.hide()
 
     def _clear(self):
@@ -54,11 +53,10 @@ class AnswerPanel(QFrame):
     def show_answer(self, question: str, items, cfg, freq, chats_read, coverage_ok, now=None):
         self._clear()
         top = QHBoxLayout()
-        q = label(f"“{question}”", "muted")
+        q = label(f"You asked “{question}”", "muted")
         top.addWidget(q, 1)
-        close = QPushButton("✕")
-        close.setFlat(True)
-        close.setFixedSize(24, 24)
+        close = QPushButton(theme.GLYPH["close"], objectName="iconButton")
+        close.setFixedSize(28, 28)
         close.setToolTip("Close the answer")
         close.clicked.connect(self.hide)
         top.addWidget(close)
@@ -68,58 +66,63 @@ class AnswerPanel(QFrame):
             self.show()
             return
         a = answer(question, ranked_pairs(items, cfg, freq), now or datetime.now(), chats_read, coverage_ok, cfg)
-        t = label(a.text, wrap=True)
-        t.setStyleSheet("font-size:14px; font-weight:600;")
-        self.lay.addWidget(t)
+        self.lay.addWidget(label(a.text, "subtitle", wrap=True))
+        if a.matches:
+            self.lay.addSpacing(4)
         for m in a.matches[:5]:
             self.lay.addWidget(self._match_row(m))
+        if len(a.matches) > 5:
+            self.lay.addWidget(label(f"And {len(a.matches) - 5} more in the briefing below.", "muted"))
         if not a.matches:
             tries = QHBoxLayout()
-            tries.addWidget(label("Try", "muted"))
+            tries.addWidget(label("Try:", "muted"))
             for s in TRY:
                 b = QPushButton(s, objectName="secondary")
                 b.clicked.connect(lambda _=False, s=s: self.ask.emit(s))
                 tries.addWidget(b)
             tries.addStretch(1)
             self.lay.addLayout(tries)
-        self.lay.addWidget(label("Answers come from the chat list Kizuki just read (names, latest message, "
-                                 "time). No AI in v1.", "muted", wrap=True))
+        self.lay.addSpacing(4)
+        self.lay.addWidget(label("Answered from the chat list Kizuki last read: names, latest message and time.",
+                                 "muted", wrap=True))
         self.show()
 
     def set_note(self, text: str) -> None:
         if getattr(self, "note", None) is None:
-            self.note = label("", wrap=True)
-            self.note.setStyleSheet("background:#EBF3FC; color:#0C3B5E; border-radius:6px; padding:6px 10px;")
+            self.note = label("", "noteInfo", wrap=True)
             self.lay.addWidget(self.note)
         self.note.setText(text)
         self.note.show()
 
     def _match_row(self, m) -> QWidget:
         it, r = m.item, m.ranking
-        w = QFrame()
-        w.setStyleSheet("QFrame { background:#FAFAFA; border:1px solid #EDEDED; border-radius:6px; }")
+        w = QFrame(objectName="matchRow")
         h = QHBoxLayout(w)
-        h.setContentsMargins(10, 6, 10, 6)
-        h.addWidget(Avatar(it.sender or it.chat, square=it.source != "chat", size=28))
+        h.setContentsMargins(0, 8, 0, 8)
+        h.setSpacing(10)
+        h.addWidget(Avatar(it.sender or it.chat, square=it.source != "chat", size=28), 0, Qt.AlignTop)
         col = QVBoxLayout()
         col.setSpacing(0)
-        name = label(it.sender or it.chat)
-        name.setStyleSheet("font-weight:600; border:none;")
-        col.addWidget(name)
-        pv = label(it.preview[:90] + ("…" if len(it.preview) > 90 else ""), "muted")
-        pv.setStyleSheet("border:none;")
+        top = QHBoxLayout()
+        top.setSpacing(8)
+        top.addWidget(label(it.sender or it.chat, "strong"))
+        if it.chat and it.chat != it.sender:
+            top.addWidget(label(f"in {it.chat}", "muted"))
+        top.addWidget(badge(theme.LABEL[r.priority], r.priority))
+        if it.raw_time_text:
+            top.addWidget(label(it.raw_time_text, "muted"))
+        top.addStretch(1)
+        col.addLayout(top)
+        pv = label(it.preview[:90] + ("…" if len(it.preview) > 90 else ""), "body2")
         col.addWidget(pv)
         h.addLayout(col, 1)
-        _, fg, bg = theme.PRIORITY[r.priority]
-        chip = label(theme.LABEL[r.priority])
-        chip.setStyleSheet(f"color:{fg}; background:{bg}; border:none; border-radius:9px; padding:1px 8px;")
-        h.addWidget(chip, 0, Qt.AlignVCenter)
         if it.source == "chat":
-            s = QPushButton("Show in Teams", objectName="primary")
-            s.setToolTip("Highlights the chat in Teams. Kizuki doesn't click or open it.")
+            s = QPushButton("Show in Teams", objectName="secondary")
+            s.setToolTip("Draws a box around this chat in Teams. Kizuki doesn't click or open it.")
             s.clicked.connect(lambda: self.show_in_teams.emit(it))
-            h.addWidget(s)
-        o = QPushButton("Open in Kizuki", objectName="secondary")
+            h.addWidget(s, 0, Qt.AlignVCenter)
+        o = QPushButton("Details", objectName="subtle")
+        o.setToolTip("Open this chat's details in Kizuki")
         o.clicked.connect(lambda: self.open_in_kizuki.emit((it, r)))
-        h.addWidget(o)
+        h.addWidget(o, 0, Qt.AlignVCenter)
         return w

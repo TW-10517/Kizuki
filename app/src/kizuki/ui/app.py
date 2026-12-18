@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QThread, Signal
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, QMainWindow, QMenu,
                                QPushButton, QStackedWidget, QSystemTrayIcon, QToolButton, QVBoxLayout,
@@ -87,17 +87,16 @@ class MainWindow(QMainWindow):
         logo = QLabel()
         logo.setPixmap(logo_icon(22).pixmap(22, 22))
         b.addWidget(logo)
-        name = QLabel("Kizuki")
-        name.setStyleSheet("font-weight:600; font-size:14px;")
-        b.addWidget(name)
-        self.status = label("· No scan yet", "muted")
-        self.status.setStyleSheet("font-size:13px; color:#616161;")
+        b.addSpacing(4)
+        b.addWidget(QLabel("Kizuki", objectName="appName"))
+        b.addSpacing(12)
+        self.status = label("No scan yet", "muted")
         b.addWidget(self.status)
         b.addStretch(1)
         self.ask_box = AskBox()
         self.ask_box.returnPressed.connect(lambda: self.ask(self.ask_box.text()))
         b.addWidget(self.ask_box)
-        b.addSpacing(8)
+        b.addSpacing(12)
         self.brief_btn = QPushButton("Brief me")
         self.brief_btn.setObjectName("primary")
         self.brief_btn.setToolTip("Read the Teams chat list now")
@@ -109,10 +108,10 @@ class MainWindow(QMainWindow):
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
         rail = QWidget(objectName="rail")
-        rail.setFixedWidth(72)
+        rail.setFixedWidth(68)
         r = QVBoxLayout(rail)
-        r.setContentsMargins(4, 8, 4, 8)
-        r.setSpacing(4)
+        r.setContentsMargins(0, 8, 0, 8)
+        r.setSpacing(2)
         self.pages = QStackedWidget()
         self.briefing = BriefingView()
         self.briefing.retry.connect(self.brief)
@@ -145,7 +144,11 @@ class MainWindow(QMainWindow):
             if i:
                 self.pages.addWidget(page)
             btn = QToolButton(objectName="railButton", text=text, checkable=True)
-            btn.setFixedSize(64, 52)
+            btn.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+            btn.setIcon(theme.glyph_icon(text.lower(), 20, theme.TEXT2, theme.ACCENT))
+            btn.setIconSize(QSize(20, 20))
+            btn.setFixedSize(68, 56)
+            btn.setCursor(Qt.PointingHandCursor)
             btn.clicked.connect(lambda _=False, w=page: self.pages.setCurrentWidget(w))
             self.rail_buttons[text] = btn
             group.addButton(btn)
@@ -164,7 +167,7 @@ class MainWindow(QMainWindow):
         w = QWidget()
         lay = QVBoxLayout(w)
         lay.setContentsMargins(24, 20, 24, 20)
-        lay.addWidget(label(title, "h1"))
+        lay.addWidget(label(title, "title"))
         lay.addWidget(label(note, "muted"))
         lay.addStretch(1)
         return w
@@ -203,7 +206,7 @@ class MainWindow(QMainWindow):
                 self.hotkey.unregister()
             else:
                 self.hotkey.set_combo(self.store().get_setting("hotkey") or self.hotkey.text)
-        self.status.setText("· Paused" if on else "· Resumed")
+        self.status.setText("Paused" if on else "Resumed")
 
     def clear_all_data(self) -> list:
         removed = self.store().clear_all()
@@ -211,7 +214,7 @@ class MainWindow(QMainWindow):
         self.last = None
         self.detail.hide()
         self.briefing._clear()
-        self.status.setText("· All data cleared")
+        self.status.setText("All data cleared")
         return removed
 
     # ---- Ask and point (B3, D-016)
@@ -302,7 +305,7 @@ class MainWindow(QMainWindow):
         from ..prefs import is_paused
         if is_paused(self.store()):
             self.show_window()
-            self.status.setText("· Paused. Resume in Settings.")
+            self.status.setText("Paused. Resume in Settings.")
             return
         self.busy = True
         self.show_window()
@@ -334,14 +337,14 @@ class MainWindow(QMainWindow):
         if self.pages.currentWidget() is self.settings:
             self.settings.refresh()
         if result.state == "ok":
-            self.status.setText(f"· Last scan {datetime.now():%H:%M} · {result.chats_read} chats read")
+            self.status.setText(f"Updated {datetime.now():%H:%M}, {result.chats_read} chats read")
         else:
-            self.status.setText(f"· Last scan {datetime.now():%H:%M} · not read")
+            self.status.setText(f"Couldn't read Teams at {datetime.now():%H:%M}")
         self.scan_done.emit(result, briefing)
 
     def _failed(self, err: str):
         self._idle()
-        self.status.setText("· Scan failed")
+        self.status.setText("Scan failed")
         from ..scan import ScanResult
         failed = ScanResult("chat_list_not_showing", detail=err)
         self.last, self.last_time = (failed, None), datetime.now()
@@ -396,9 +399,14 @@ class Tray(QSystemTrayIcon):
     def update_from(self, result, briefing):
         now = briefing.counts["now"] if briefing else 0
         self.setIcon(logo_icon(32, dot=now > 0))
-        when = f"Last scan {datetime.now():%H:%M}"
-        self.header.setText(f"{now} need you now · {when}" if result.state == "ok" else f"Not read · {when}")
-        self.setToolTip(f"Kizuki · {self.header.text()}")
+        when = f"{datetime.now():%H:%M}"
+        if result.state != "ok":
+            self.header.setText(f"Couldn't read Teams at {when}")
+        elif now:
+            self.header.setText(f"{now} need you now (updated {when})")
+        else:
+            self.header.setText(f"Nothing urgent (updated {when})")
+        self.setToolTip(f"Kizuki: {self.header.text()}")
 
     def quit(self):
         self.win._quitting = True

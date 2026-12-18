@@ -145,5 +145,10 @@ def answer(question: str, pairs: list[tuple[Item, Ranking]], now: datetime,
     if len(found) == 1:
         text = f"Yes: 1 chat, {_line(found[0])}."
     else:
-        text = f"{len(found)} chats: " + "; ".join(_line(m) for m in found[:5]) + ("; …" if len(found) > 5 else "") + "."
+        unread = sum(1 for m in found if m.item.unread_count)
+        verb = {"needs_me": "need you", "urgent": "look urgent", "unread": "are unread",
+                "today": "are from today"}.get(q.intent, "")
+        rest = " ".join(x for x in (verb, f"from {q.who}" if q.who else "", f"about {q.about}" if q.about else "") if x)
+        text = f"{len(found)} chats {rest or 'match'}, most important first" + \
+            (f". {unread} not read yet." if unread and q.intent != "unread" else ".")
     return Answer(text, found, q)

@@ -2,12 +2,21 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 from ..prefs import add_to_list, get_list, remove_from_list
 from ..scan import setup_checks
 from .people_view import chip, clear
+from . import theme
 from .views import label
+
+
+def mark(ok: bool) -> QLabel:
+    m = QLabel(theme.GLYPH["check" if ok else "cross"])
+    m.setFixedWidth(18)
+    m.setStyleSheet(f"font-family:'{theme.ICON_FONT}','{theme.ICON_FONT_OLD}'; font-size:14px; padding-top:3px; "
+                    f"color:{theme.GOOD if ok else theme.BAD};")
+    return m
 
 PROMISES = [("Reads the chat list only", "Names, latest message and time, as shown on the left of Teams."),
             ("Never opens a chat", "Nothing is clicked or typed, so nothing is marked as read."),
@@ -23,25 +32,31 @@ class FirstRun(QDialog):
         self.setMinimumWidth(620)
         v = QVBoxLayout(self)
         v.setContentsMargins(28, 24, 28, 20)
-        v.setSpacing(10)
-        v.addWidget(label("Set up Kizuki", "h1"))
-        v.addWidget(label("A few checks so your first briefing is right. About a minute.", "muted"))
+        v.setSpacing(8)
+        v.addWidget(label("Set up Kizuki", "title"))
+        v.addWidget(label("A few checks so your first briefing is right. It takes about a minute.", "muted"))
+        v.addSpacing(8)
         for t, d in PROMISES:
-            row = QVBoxLayout()
-            row.setSpacing(0)
-            tt = label("✓  " + t)
-            tt.setStyleSheet("font-weight:600;")
-            row.addWidget(tt)
-            row.addWidget(label("     " + d, "muted"))
+            row = QHBoxLayout()
+            row.setSpacing(10)
+            row.addWidget(mark(True), 0, Qt.AlignTop)
+            col = QVBoxLayout()
+            col.setSpacing(0)
+            col.addWidget(label(t, "strong"))
+            col.addWidget(label(d, "muted"))
+            row.addLayout(col, 1)
             v.addLayout(row)
+        v.addSpacing(8)
 
         box = QFrame(objectName="card")
         self.checks = QVBoxLayout(box)
-        self.checks.setContentsMargins(16, 12, 16, 12)
+        self.checks.setContentsMargins(20, 14, 20, 14)
+        self.checks.setSpacing(8)
         v.addWidget(box)
 
-        v.addWidget(label("Your name in Teams", ""))
-        v.addWidget(label("So Kizuki can spot “@you” in messages. Add every way colleagues write it.", "muted"))
+        v.addSpacing(8)
+        v.addWidget(label("Your name in Teams", "strong"))
+        v.addWidget(label("Add every way colleagues write it, so Kizuki can spot @mentions.", "muted"))
         nrow = QHBoxLayout()
         holder = QWidget()
         self.names = QHBoxLayout(holder)
@@ -55,6 +70,7 @@ class FirstRun(QDialog):
         nrow.addWidget(add)
         v.addLayout(nrow)
 
+        v.addSpacing(8)
         foot = QHBoxLayout()
         self.foot_note = label("", "muted")
         foot.addWidget(self.foot_note, 1)
@@ -71,7 +87,7 @@ class FirstRun(QDialog):
 
     def _pending(self):
         clear(self.checks)
-        self.checks.addWidget(label("Checks", ""))
+        self.checks.addWidget(label("Checking Teams", "subtitle"))
         self.checks.addWidget(label("Reading the Teams chat list…", "muted"))
         self.finish.setEnabled(False)
 
@@ -83,15 +99,13 @@ class FirstRun(QDialog):
         clear(self.checks)
         items = setup_checks(result)
         ok_n = sum(1 for _, ok, _ in items if ok)
-        head = label(f"Checks · {ok_n} of {len(items)} passed")
-        head.setStyleSheet("font-weight:600;")
-        self.checks.addWidget(head)
+        all_ok = ok_n == len(items)
+        self.checks.addWidget(label(f"All {ok_n} checks passed" if all_ok
+                                    else f"{len(items) - ok_n} of {len(items)} checks need attention", "subtitle"))
         for title, ok, detail in items:
             row = QHBoxLayout()
-            mark = label("✓" if ok else "✕")
-            mark.setStyleSheet(f"color:{'#107C10' if ok else '#A4262C'}; font-weight:700; font-size:15px;")
-            mark.setFixedWidth(20)
-            row.addWidget(mark, 0, Qt.AlignTop)
+            row.setSpacing(10)
+            row.addWidget(mark(ok), 0, Qt.AlignTop)
             col = QVBoxLayout()
             col.setSpacing(0)
             col.addWidget(label(title))
@@ -101,7 +115,7 @@ class FirstRun(QDialog):
             self.checks.addLayout(row)
         self.passed = ok_n == len(items)
         self.finish.setEnabled(self.passed)
-        self.foot_note.setText("" if self.passed else "Fix the failed check to finish.")
+        self.foot_note.setText("" if self.passed else "Fix the checks marked with a cross, then choose Check again.")
         self.raise_()
 
     def _names(self):

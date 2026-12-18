@@ -8,6 +8,10 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScroll
 from ..scan import MESSAGES, ScanResult
 from . import theme
 
+# Soft avatar colours (background, text), picked by name so a person keeps the same colour.
+AVATAR_COLOURS = [("#E8EEF6", "#0C5598"), ("#E9F3E6", "#2E6B22"), ("#F6ECF8", "#7A2E86"),
+                  ("#FCEFE3", "#8A4600"), ("#E6F4F4", "#0E6466"), ("#F1EEFB", "#4F4396")]
+
 
 def initials(name: str) -> str:
     n = (name or "?").strip()
@@ -28,14 +32,29 @@ def label(text: str, obj: str = "", wrap: bool = False) -> QLabel:
     return lb
 
 
+def chip(text: str) -> QLabel:
+    c = QLabel(text, objectName="chip")
+    return c
+
+
 class Avatar(QLabel):
-    def __init__(self, name: str, square: bool = False, size: int = 36):
+    def __init__(self, name: str, square: bool = False, size: int = 32):
         super().__init__(initials(name))
         self.setFixedSize(size, size)
         self.setAlignment(Qt.AlignCenter)
-        radius = 6 if square else size // 2
-        self.setStyleSheet(f"background:#E8EEF6; color:#0C5598; border-radius:{radius}px; "
-                           f"font-size:12px; font-weight:600;")
+        bg, fg = AVATAR_COLOURS[sum(map(ord, name or "?")) % len(AVATAR_COLOURS)]
+        radius = 4 if square else size // 2
+        font = 11 if size <= 28 else 12
+        self.setStyleSheet(f"background:{bg}; color:{fg}; border-radius:{radius}px; "
+                           f"font-size:{font}px; font-weight:600;")
+
+
+def badge(text: str, priority: str) -> QLabel:
+    _, fg, bg = theme.PRIORITY[priority]
+    b = QLabel(text)
+    b.setStyleSheet(f"color:{fg}; background:{bg}; border-radius:4px; padding:1px 6px; "
+                    f"font-size:12px; font-weight:600;")
+    return b
 
 
 class EntryCard(QFrame):
@@ -46,45 +65,44 @@ class EntryCard(QFrame):
         super().__init__()
         self.entry = entry
         it, r = entry.item, entry.ranking
-        dot, fg, bg = theme.PRIORITY[r.priority]
-        self.setObjectName("card")
+        self.setObjectName("entry")
         self.setCursor(Qt.PointingHandCursor)
+        self.set_selected(False)
         row = QHBoxLayout(self)
-        row.setContentsMargins(14, 12, 14, 12)
+        row.setContentsMargins(14, 12, 16, 12)
         row.setSpacing(12)
         row.addWidget(Avatar(it.sender if it.source == "chat" else it.chat, square=it.source != "chat"),
                       0, Qt.AlignTop)
         col = QVBoxLayout()
-        col.setSpacing(3)
+        col.setSpacing(4)
         top = QHBoxLayout()
         top.setSpacing(8)
-        who = label(it.sender or it.chat)
-        who.setStyleSheet("font-weight:600; font-size:14px;")
-        top.addWidget(who)
+        top.addWidget(label(it.sender or it.chat, "strong"))
         if it.chat and it.chat != it.sender:
             top.addWidget(label(f"in {it.chat}", "muted"))
         top.addStretch(1)
         if it.unread_count:
-            u = QLabel(f"{it.unread_count} unread")
-            u.setStyleSheet(f"color:{fg}; background:{bg}; border-radius:9px; padding:1px 8px; font-size:11px;")
-            top.addWidget(u)
+            top.addWidget(badge(f"{it.unread_count} unread", r.priority))
         top.addWidget(label(it.raw_time_text, "muted"))
         col.addLayout(top)
-        pv = label(entry.summary or it.preview, wrap=True)
-        pv.setStyleSheet("font-size:13px; color:#424242;")
-        col.addWidget(pv)
-        if r.reasons:
-            why = QHBoxLayout()
-            why.setSpacing(6)
-            for reason in r.reasons[:4]:
-                chip = QLabel(reason)
-                chip.setStyleSheet("background:#F0F0F0; border-radius:9px; padding:1px 8px; font-size:11px; color:#424242;")
-                why.addWidget(chip)
-            why.addStretch(1)
-            col.addLayout(why)
+        col.addWidget(label(entry.summary or it.preview, "body2", wrap=True))
+        why = QHBoxLayout()
+        why.setSpacing(6)
+        for reason in r.reasons[:4]:
+            why.addWidget(chip(theme.nice_reason(reason)))
         if it.unseen_count:
-            col.addWidget(label(f"+{it.unseen_count} more unread not shown in the preview", "muted"))
+            more = "message" if it.unseen_count == 1 else "messages"
+            why.addWidget(label(f"{it.unseen_count} more {more} not shown", "muted"))
+        why.addStretch(1)
+        if why.count() > 1:
+            col.addLayout(why)
         row.addLayout(col, 1)
+
+    def set_selected(self, on: bool) -> None:
+        edge = theme.PRIORITY[self.entry.ranking.priority][0]
+        bg, border = (theme.ACCENT_SOFT, theme.ACCENT) if on else (theme.PANEL, theme.BORDER)
+        self.setStyleSheet(f"#entry {{ background:{bg}; border:1px solid {border}; "
+                           f"border-left:3px solid {edge}; border-radius:6px; }}")
 
     def mouseReleaseEvent(self, e):
         self.open_requested.emit(self.entry)
@@ -98,36 +116,34 @@ class BriefingView(QWidget):
     def __init__(self):
         super().__init__()
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(24, 20, 24, 12)
-        outer.setSpacing(10)
-        head = QHBoxLayout()
-        self.title = label("Briefing", "h1")
+        outer.setContentsMargins(24, 20, 24, 16)
+        outer.setSpacing(12)
+        head = QVBoxLayout()
+        head.setSpacing(2)
+        self.title = label("Briefing", "title")
         head.addWidget(self.title)
-        head.addStretch(1)
-        self.counts = label("", "muted")
+        self.counts = label("Press Brief me to read the Teams chat list.", "muted")
         head.addWidget(self.counts)
         outer.addLayout(head)
-        self.note = label("", wrap=True)
-        self.note.setStyleSheet("background:#FFF4CE; color:#6B4500; border-radius:6px; padding:8px 12px; font-size:13px;")
+        self.note = label("", "noteWarn", wrap=True)
         self.note.hide()
         outer.addWidget(self.note)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.body = QWidget()
         self.list = QVBoxLayout(self.body)
-        self.list.setContentsMargins(0, 0, 4, 0)
-        self.list.setSpacing(8)
+        self.list.setContentsMargins(0, 0, 8, 0)
+        self.list.setSpacing(6)
         self.scroll.setWidget(self.body)
         self.row = QHBoxLayout()          # list on the left, Item detail on the right
-        self.row.setSpacing(12)
+        self.row.setSpacing(16)
         self.row.addWidget(self.scroll, 1)
         outer.addLayout(self.row, 1)
         self.cards = []
 
     def select(self, entry) -> None:
         for c in self.cards:
-            on = c.entry is entry
-            c.setStyleSheet("#card { border: 2px solid #0F6CBD; }" if on else "")
+            c.set_selected(c.entry is entry)
 
     def remove(self, entry) -> None:
         for c in list(self.cards):
@@ -145,27 +161,28 @@ class BriefingView(QWidget):
     def show_result(self, result: ScanResult, briefing) -> None:
         self._clear()
         self.note.setVisible(not result.coverage_ok and result.state == "ok")
-        self.note.setText("Only part of the list was read. " + result.coverage_note)
+        self.note.setText("Only part of the chat list was read. " + result.coverage_note)
         if result.state != "ok":
-            self.counts.setText("")
+            self.counts.setText("Teams couldn't be read this time.")
             card = StateCard(result.state)
             card.retry.connect(self.retry.emit)
             self.list.addWidget(card)
             self.list.addStretch(1)
             return
         groups = briefing.groups if briefing else {"now": [], "today": [], "fyi": []}
-        c = {p: len(v) for p, v in groups.items()}
-        self.counts.setText(f"{c['now']} now · {c['today']} today · {c['fyi']} FYI · "
-                            f"{result.chats_read} chats read")
+        total = sum(len(v) for v in groups.values())
+        when = f" at {briefing.scanned_at:%H:%M}" if briefing else ""
+        self.counts.setText(f"{total} {'chat' if total == 1 else 'chats'} to look at, "
+                            f"from {result.chats_read} read{when}")
         if not any(groups.values()):
             self.list.addWidget(NothingNewCard(result, briefing))
         for p in ("now", "today", "fyi"):
             if not groups[p]:
                 continue
-            dot, fg, _ = theme.PRIORITY[p]
-            h = QLabel(f"<span style='color:{dot}'>●</span>&nbsp; {theme.LABEL[p]} ({len(groups[p])})")
-            h.setObjectName("h2")
-            h.setStyleSheet(f"color:{fg}; padding-top:8px;")
+            _, fg, _ = theme.PRIORITY[p]
+            h = QLabel(f"{theme.LABEL[p]}&nbsp;&nbsp;<span style='color:{theme.TEXT3}; font-weight:400'>"
+                       f"{len(groups[p])}</span>", objectName="sectionHead")
+            h.setStyleSheet(f"color:{fg};")
             self.list.addWidget(h)
             for e in groups[p]:
                 card = EntryCard(e)
@@ -186,17 +203,16 @@ class StateCard(QFrame):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(20, 18, 20, 18)
         lay.setSpacing(8)
-        t = label(title, "h2")
-        lay.addWidget(t)
-        lay.addWidget(label(what, wrap=True))
-        b = QPushButton("Try again")
-        b.setObjectName("primary")
+        lay.addWidget(label(title, "subtitle"))
+        lay.addWidget(label(what, "body2", wrap=True))
+        b = QPushButton("Try again", objectName="primary")
         b.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         b.clicked.connect(self.retry.emit)
         self.button = b
+        lay.addSpacing(4)
         lay.addWidget(b)
         if state in ("layout_changed", "blocked"):
-            self.setStyleSheet("#card { border-color: #F3E2B5; }")
+            self.setStyleSheet(f"#card {{ border-left: 3px solid {theme.PRIORITY['today'][0]}; }}")
 
 
 class NothingNewCard(QFrame):
@@ -205,16 +221,19 @@ class NothingNewCard(QFrame):
         self.setObjectName("card")
         lay = QHBoxLayout(self)
         lay.setContentsMargins(20, 16, 20, 16)
-        mark = QLabel("✓")
-        mark.setStyleSheet("color:#107C10; font-size:22px; font-weight:700;")
-        lay.addWidget(mark)
+        lay.setSpacing(14)
+        mark = QLabel(theme.GLYPH["check"])
+        mark.setStyleSheet(f"font-family:'{theme.ICON_FONT}','{theme.ICON_FONT_OLD}'; color:{theme.GOOD}; "
+                           "font-size:20px;")
+        lay.addWidget(mark, 0, Qt.AlignTop)
         col = QVBoxLayout()
+        col.setSpacing(2)
         when = f" at {briefing.scanned_at:%H:%M}" if briefing else ""
         if result.coverage_ok:
-            col.addWidget(label("Nothing new", "h2"))
-            col.addWidget(label(f"Read all {result.chats_read} chats{when}.", "muted"))
+            col.addWidget(label("You're all caught up", "subtitle"))
+            col.addWidget(label(f"Nothing new in the {result.chats_read} chats read{when}.", "muted"))
         else:
-            col.addWidget(label("No new messages in what Kizuki could see", "h2"))
+            col.addWidget(label("Nothing new in the chats Kizuki could see", "subtitle"))
             col.addWidget(label(f"Read {result.chats_read} chats{when}. {result.coverage_note}", "muted", wrap=True))
         lay.addLayout(col, 1)
 
@@ -222,48 +241,48 @@ class NothingNewCard(QFrame):
 class ScanOverlay(QWidget):
     """Shown over the window while a scan runs (approved screen 7)."""
     cancel = Signal()
-    STEPS = ("Found the Teams window", "Reading the chat list", "Sorting into Now, Today, FYI")
+    STEPS = ("Find the Teams window", "Read the chat list", "Sort into Now, Today and FYI")
 
     def __init__(self, parent):
         super().__init__(parent)
         self.setAttribute(Qt.WA_StyledBackground, True)
-        self.setStyleSheet("background: rgba(243,243,243,200);")
+        self.setStyleSheet("background: rgba(245,245,245,210);")
         box = QFrame(self)
         box.setObjectName("card")
-        box.setStyleSheet("#card { background:white; border:1px solid #E0E0E0; border-radius:8px; }")
-        box.setFixedWidth(360)
+        box.setStyleSheet(f"#card {{ background:{theme.PANEL}; border:1px solid {theme.BORDER}; border-radius:8px; }}")
+        box.setFixedWidth(380)
         self.box = box
         lay = QVBoxLayout(box)
         lay.setContentsMargins(24, 22, 24, 20)
-        lay.setSpacing(12)
-        lay.addWidget(label("Reading Teams…", "h2"))
+        lay.setSpacing(10)
+        lay.addWidget(label("Reading Teams", "subtitle"))
         self.rows = []
         for s in self.STEPS:
-            lb = QLabel("○  " + s)
-            lb.setStyleSheet("font-size:14px; color:#616161;")
+            lb = QLabel()
             lay.addWidget(lb)
             self.rows.append(lb)
-        lay.addWidget(label("Teams stays where it is. Nothing is clicked or typed, and no chat is opened.",
+        lay.addSpacing(4)
+        lay.addWidget(label("Teams stays as it is: nothing is clicked or typed, and no chat is opened.",
                             "muted", wrap=True))
-        b = QPushButton("Cancel")
-        b.setObjectName("secondary")
+        b = QPushButton("Cancel", objectName="secondary")
         b.clicked.connect(self.cancel.emit)
         lay.addWidget(b, 0, Qt.AlignRight)
+        self.set_stage(1, 0)
         self.hide()
 
     def set_stage(self, step: int, chats: int) -> None:
+        icon = f"font-family:'{theme.ICON_FONT}','{theme.ICON_FONT_OLD}'; font-size:12px;"
         for i, lb in enumerate(self.rows, start=1):
             text = self.STEPS[i - 1]
             if i < step:
-                lb.setText("✓  " + text)
-                lb.setStyleSheet("font-size:14px; color:#107C10;")
+                lb.setText(f"<span style=\"{icon} color:{theme.GOOD}\">{theme.GLYPH['check']}</span>"
+                           f"&nbsp;&nbsp;<span style='color:{theme.TEXT2}'>{text}</span>")
             elif i == step:
-                extra = f"   {chats} chats" if i == 2 and chats else ""
-                lb.setText("●  " + text + extra)
-                lb.setStyleSheet(f"font-size:14px; color:{theme.TEXT}; font-weight:600;")
+                extra = f" <span style='color:{theme.TEXT2}'>({chats} chats so far)</span>" if i == 2 and chats else ""
+                lb.setText(f"<span style='color:{theme.ACCENT}'>●</span>&nbsp;&nbsp;<b>{text}</b>{extra}")
             else:
-                lb.setText("○  " + text)
-                lb.setStyleSheet("font-size:14px; color:#616161;")
+                lb.setText(f"<span style='color:#C7C7C7'>○</span>&nbsp;&nbsp;"
+                           f"<span style='color:{theme.TEXT3}'>{text}</span>")
 
     def resizeEvent(self, e):
         self.box.adjustSize()

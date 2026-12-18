@@ -10,37 +10,36 @@ from PySide6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QLab
 from ..people import test_rules, who_messages_you
 from ..prefs import add_to_list, get_list, get_points, load_rule_config, remove_from_list, set_points
 from ..rules import NOW_AT, TODAY_AT
+from . import theme
 from .views import Avatar, label
 
 LIST_INFO = [("vips", "VIP", "vip"), ("ignore", "Ignore", "ignore"),
              ("urgent_keywords", "Urgent keywords", "urgent"), ("request_keywords", "Request keywords", "request")]
-POINT_NAMES = [("mention", "@mention"), ("direct", "1:1 chat"), ("vip", "VIP"), ("urgent", "Urgent keyword"),
-               ("request", "Request keyword"), ("frequent_direct", "Frequent sender"),
-               ("question_direct", "Question in 1:1"), ("busy_channel", "Busy channel"),
+POINT_NAMES = [("mention", "Mentions you"), ("direct", "Direct chat"), ("vip", "VIP"), ("urgent", "Urgent keyword"),
+               ("request", "Request keyword"), ("frequent_direct", "Writes often"),
+               ("question_direct", "Question in a direct chat"), ("busy_channel", "Busy channel"),
                ("reaction", "Reaction only"), ("ignore", "Ignore list")]
 
 
 def card(title: str):
     f = QFrame(objectName="card")
     lay = QVBoxLayout(f)
-    lay.setContentsMargins(18, 14, 18, 14)
+    lay.setContentsMargins(20, 16, 20, 16)
     lay.setSpacing(8)
-    h = label(title)
-    h.setStyleSheet("font-size:15px; font-weight:600;")
-    lay.addWidget(h)
+    lay.addWidget(label(title, "subtitle"))
     return f, lay
 
 
 def chip(text: str, on_remove=None) -> QWidget:
-    w = QFrame()
-    w.setStyleSheet("QFrame { background:#F0F0F0; border-radius:12px; }")
+    w = QFrame(objectName="tag")
+    w.setFixedHeight(26)
     h = QHBoxLayout(w)
-    h.setContentsMargins(10, 2, 4 if on_remove else 10, 2)
+    h.setContentsMargins(8, 2, 2 if on_remove else 8, 2)
     h.setSpacing(2)
     h.addWidget(QLabel(text))
     if on_remove:
-        x = QPushButton("×")
-        x.setFlat(True)
+        x = QPushButton(theme.GLYPH["close"], objectName="iconButton")
+        x.setStyleSheet("font-size:8px;")
         x.setFixedSize(20, 20)
         x.setToolTip(f"Remove {text}")
         x.clicked.connect(on_remove)
@@ -63,17 +62,17 @@ class PeoplePage(QWidget):
         self.store = store_getter
         self.kind = "people"
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(24, 20, 24, 12)
-        outer.addWidget(label("People & channels", "h1"))
-        outer.addWidget(label("Counts are approximate: Kizuki only sees the latest message of each chat "
-                              "at each scan.", "muted"))
+        outer.setContentsMargins(24, 20, 24, 16)
+        outer.setSpacing(2)
+        outer.addWidget(label("People & channels", "title"))
+        outer.addWidget(label("Who writes to you, and the lists and points Kizuki ranks with.", "muted"))
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         inner = QWidget()
         grid = QGridLayout(inner)
-        grid.setContentsMargins(0, 8, 0, 8)
-        grid.setSpacing(12)
+        grid.setContentsMargins(0, 12, 8, 8)
+        grid.setSpacing(16)
         scroll.setWidget(inner)
         outer.addWidget(scroll, 1)
 
@@ -81,17 +80,18 @@ class PeoplePage(QWidget):
         tabs = QHBoxLayout()
         self.tab_buttons = {}
         for k, t in (("people", "People"), ("chats", "Chats && channels")):
-            b = QPushButton(t, checkable=True)
-            b.setStyleSheet("QPushButton { border:none; padding:4px 10px; } "
-                            "QPushButton:checked { color:#0F6CBD; font-weight:600; border-bottom:2px solid #0F6CBD; }")
+            b = QPushButton(t, objectName="tab", checkable=True)
             b.clicked.connect(lambda _=False, k=k: self._tab(k))
             tabs.addWidget(b)
             self.tab_buttons[k] = b
         tabs.addStretch(1)
         self.who_lay.addLayout(tabs)
         self.rows = QGridLayout()
-        self.rows.setHorizontalSpacing(12)
+        self.rows.setHorizontalSpacing(16)
+        self.rows.setVerticalSpacing(6)
         self.who_lay.addLayout(self.rows)
+        self.who_lay.addWidget(label("Counts are estimates: Kizuki sees only the latest message of each chat "
+                                     "when it scans.", "muted", wrap=True))
         self.who_lay.addStretch(1)
         grid.addWidget(who, 0, 0, 2, 1)
 
@@ -99,7 +99,7 @@ class PeoplePage(QWidget):
         self.list_box = QVBoxLayout()
         self.lists_lay.addLayout(self.list_box)
         add = QHBoxLayout()
-        self.add_text = QLineEdit(placeholderText="Add a name, chat or keyword")
+        self.add_text = QLineEdit(placeholderText="Add a name or word")
         self.add_kind = QComboBox()
         for key, title, _ in LIST_INFO:
             self.add_kind.addItem(title, key)
@@ -116,7 +116,8 @@ class PeoplePage(QWidget):
         self.point_grid = QGridLayout()
         self.point_grid.setHorizontalSpacing(16)
         pl.addLayout(self.point_grid)
-        pl.addWidget(label(f"Now at {NOW_AT}+ · Today at {TODAY_AT}+ · FYI below", "muted"))
+        pl.addWidget(label(f"A chat goes to Now at {NOW_AT} points, Today at {TODAY_AT}, and FYI below that.",
+                           "muted", wrap=True))
         row = QHBoxLayout()
         self.edit_btn = QPushButton("Edit points", objectName="secondary", checkable=True)
         self.edit_btn.toggled.connect(self._edit_points)
@@ -152,8 +153,10 @@ class PeoplePage(QWidget):
 
     def _fill_who(self):
         clear(self.rows)
-        for c, h in enumerate(("", "Name", "7 days", "Today", "List")):
+        for c, h in enumerate(("", "Name", "This week", "Today", "")):
             lb = label(h, "muted")
+            if c in (2, 3):
+                lb.setAlignment(Qt.AlignRight)
             self.rows.addWidget(lb, 0, c)
         data = who_messages_you(self.store(), datetime.now(), kind=self.kind)
         if not data:
@@ -161,16 +164,16 @@ class PeoplePage(QWidget):
         for i, p in enumerate(data, start=1):
             self.rows.addWidget(Avatar(p.name, square=self.kind != "people", size=28), i, 0)
             self.rows.addWidget(label(p.name), i, 1)
-            self.rows.addWidget(label(f"~{p.week}"), i, 2)
-            self.rows.addWidget(label(str(p.today) if self.kind == "people" else "–"), i, 3)
+            for c, v in ((2, str(p.week)), (3, str(p.today) if self.kind == "people" else "–")):
+                n = label(v, "body2")
+                n.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                self.rows.addWidget(n, i, c)
             if p.status == "vip":
-                st = label("VIP")
-                st.setStyleSheet("color:#0F6CBD; font-weight:600;")
-                self.rows.addWidget(st, i, 4)
+                self.rows.addWidget(QLabel("VIP", objectName="chip"), i, 4, Qt.AlignLeft | Qt.AlignVCenter)
             elif p.status == "ignored":
                 self.rows.addWidget(label("Ignored", "muted"), i, 4)
             elif self.kind == "people":
-                b = QPushButton("Make VIP", objectName="secondary")
+                b = QPushButton("Add to VIP", objectName="subtle")
                 b.clicked.connect(lambda _=False, n=p.name: self._change("vips", n, True))
                 self.rows.addWidget(b, i, 4)
         self.rows.setColumnStretch(1, 1)
@@ -180,11 +183,9 @@ class PeoplePage(QWidget):
         pts = get_points(self.store())
         for key, title, pk in LIST_INFO:
             head = QHBoxLayout()
-            t = label(title)
-            t.setStyleSheet("font-weight:600;")
-            head.addWidget(t)
+            head.addWidget(label(title, "strong"))
             head.addStretch(1)
-            head.addWidget(label(f"{pts[pk]:+d}".replace("-", "−"), "muted"))
+            head.addWidget(label(f"{pts[pk]:+d} points".replace("-", "−"), "muted"))
             self.list_box.addLayout(head)
             flow = QHBoxLayout()
             flow.setSpacing(6)
@@ -210,15 +211,14 @@ class PeoplePage(QWidget):
                 self.spins[k] = s
                 self.point_grid.addWidget(s, r, c * 2 + 1)
             else:
-                v = label(f"{pts[k]}".replace("-", "−"))
+                v = label(f"{pts[k]:+d}".replace("-", "−"), "strong")
                 v.setAlignment(Qt.AlignRight)
-                v.setStyleSheet("font-weight:600;")
                 self.point_grid.addWidget(v, r, c * 2 + 1)
 
     # ---- actions
     def _change(self, key, value, add):
         (add_to_list if add else remove_from_list)(self.store(), key, value)
-        self.test_note.setText("Saved. Applies from the next scan.")
+        self.test_note.setText("Saved. Takes effect at the next scan.")
         self.refresh()
 
     def _add(self):
@@ -236,7 +236,7 @@ class PeoplePage(QWidget):
             self.edit_btn.setText("Edit points")
             self._fill_points()
             self._fill_lists()
-            self.test_note.setText("Points saved. Applies from the next scan.")
+            self.test_note.setText("Points saved. Takes effect at the next scan.")
 
     def _test(self):
         res = test_rules(self.store(), load_rule_config(self.store()))
@@ -244,6 +244,6 @@ class PeoplePage(QWidget):
             self.test_note.setText("No recent items yet. Run Brief me first.")
             return
         c = res.counts
-        self.test_note.setText(f"Last {res.total} items with today's rules: {c['now']} Now · {c['today']} Today · "
-                               f"{c['fyi']} FYI. {res.moved} would move from where they were put. "
-                               "Nothing is changed by this test.")
+        self.test_note.setText(f"With these rules, your last {res.total} items would be {c['now']} Now, "
+                               f"{c['today']} Today and {c['fyi']} FYI; {res.moved} would move. "
+                               "The test changes nothing.")

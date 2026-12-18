@@ -56,3 +56,8 @@
 - D-022: 今すぐ added to default urgent keywords (T-027 done)
 - docs: USER_GUIDE.md, rollback and recovery steps in RELEASE_CHECKLIST.md, README brought up to date (no more Activity feed / Phase 0 wording)
 - BUG-010 closed (user minimised Teams); BUG-011 fixed: Show in Teams moves Kizuki's own window aside; RISK-020 logged
+
+## 2026-12-18
+- T-043 design polish: one style sheet (Fluent type ramp, 32 px buttons, thin scrollbars, styled inputs), rail icons, coloured priority edge on cards, plain-word reason chips, shorter Ask headline (no run-on list), clearer People, Settings and First-run text
+- Tests: 125 passed (adds answer headline and reason wording tests)
+- Next task: user reviews the new look on their PC, then the acceptance checks T-036 to T-041

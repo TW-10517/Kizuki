@@ -114,3 +114,9 @@ def test_chats_where_you_wrote_last_never_need_you():
     assert "You" not in [m.item.sender for m in answer("What needs me?", pairs, NOW).matches]
     assert [m.item.sender for m in answer("田中さんから何か来てる？", pairs, NOW).matches] == ["田中 花子"]
     assert "You" in [m.item.sender for m in answer("send", pairs, NOW).matches]  # keyword search still finds it
+
+
+def test_many_matches_give_a_short_headline_not_a_run_on_list():
+    a = answer("What needs me?", PAIRS, NOW)
+    if len(a.matches) > 1:
+        assert a.text.startswith(f"{len(a.matches)} chats need you") and ";" not in a.text

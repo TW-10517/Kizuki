@@ -39,3 +39,5 @@
 | 2026-12-17 | check_b4_e2e.py rerun (Teams restored) | FAIL → fixed → PASS | Harness ran its finish step on the scan thread and deadlocked (script bug). Then on-screen rows came back "covered" by Kizuki's own window (BUG-011). After fix: below, above, visible + Kizuki moved aside, highlight shown, Teams state unchanged. 1 of 4 runs hung at exit (RISK-020) |
 | 2026-12-17 | check_b4_e2e.py ×2 (Teams minimised by user) | PASS | All candidates "minimised", no highlight, Teams state unchanged, clean exit |
 | 2026-12-17 | `python -m pytest -q` in app/ | 123 passed | After BUG-011 fix |
+| 2026-12-18 | `kizuki app --demo` screenshots of Briefing, People, Settings, Ask, First-run (before and after) | PASS (own review) | Fixed: unstyled scrollbars with arrows, mixed font and button sizes, text-only rail, system terms in chips ("1:1 chat", "keyword 至急", "@mention (name match)"), run-on Ask answer, "~" counts, long data path, middle-dot strings, missing spinbox arrows after restyle |
+| 2026-12-18 | `python -m pytest -q` in app/ | 125 passed | Adds answer headline and reason wording tests |
