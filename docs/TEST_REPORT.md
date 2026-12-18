@@ -41,3 +41,5 @@
 | 2026-12-17 | `python -m pytest -q` in app/ | 123 passed | After BUG-011 fix |
 | 2026-12-18 | `kizuki app --demo` screenshots of Briefing, People, Settings, Ask, First-run (before and after) | PASS (own review) | Fixed: unstyled scrollbars with arrows, mixed font and button sizes, text-only rail, system terms in chips ("1:1 chat", "keyword 至急", "@mention (name match)"), run-on Ask answer, "~" counts, long data path, middle-dot strings, missing spinbox arrows after restyle |
 | 2026-12-18 | `python -m pytest -q` in app/ | 125 passed | Adds answer headline and reason wording tests |
+| 2026-12-18 | `python -m pytest -q` in app/ | 127 passed | Adds exit watchdog tests: a hung process is logged and ended in under 15 s; a normal exit leaves an empty log |
+| 2026-12-18 | Demo app quit ×3 with watchdog armed | PASS | exit 0 in 5–6 s each, exit-hang.log empty |

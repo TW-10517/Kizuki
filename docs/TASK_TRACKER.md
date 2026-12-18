@@ -385,9 +385,9 @@ Canvas: claude.ai artifact "Kizuki – Teams Briefing Agent screens" (owner-only
 - **Requirements:** REQ-011 (usable UI); D-014 (Windows 11 / Teams-like)
 - **Priority:** P1
 - **Depends on:** T-036 to T-041 (screens built)
-- **Status:** TESTING
+- **Status:** DONE
 - **Approach:** one style sheet in theme.py (Fluent type ramp 12/14/16/20, one button height and radius, thin scrollbars, styled inputs), nav rail with Windows icon-font icons, priority shown as a coloured left edge on each card, plain-word reason chips (rules keep their own wording), shorter Ask headline, People/Settings/First-run text rewritten without system terms or middle-dot strings
-- **Test status:** 125 unit tests pass; demo screenshots of all 5 screens reviewed before and after; needs the user's approval on their screen
+- **Test status:** 125 unit tests pass; demo screenshots of all 5 screens reviewed before and after; approved by the user 2026-12-18 ("Looks good")
 - **Acceptance criteria:** user approves the look and wording of Briefing, Item detail, Ask answer, People, Settings and First-run
 
 ### T-042 · v1.1: Dark theme and 日本語 interface

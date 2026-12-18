@@ -61,3 +61,5 @@
 - T-043 design polish: one style sheet (Fluent type ramp, 32 px buttons, thin scrollbars, styled inputs), rail icons, coloured priority edge on cards, plain-word reason chips, shorter Ask headline (no run-on list), clearer People, Settings and First-run text
 - Tests: 125 passed (adds answer headline and reason wording tests)
 - Next task: user reviews the new look on their PC, then the acceptance checks T-036 to T-041
+- T-043 approved by the user (DONE)
+- RISK-020: exit watchdog (exitguard.py) logs thread stacks to exit-hang.log and ends the process if Quit takes over 20 s; main-window store closed on shutdown. 127 tests pass

@@ -95,6 +95,7 @@ Changes apply from the next Brief me.
 | Teams has changed | Teams' layout changed; Kizuki won't guess. Report it. |
 | Blocked by security software | Ask IT before trying again. |
 | The hotkey does nothing | Another app took it: change it in Settings. |
+| Quit took a long time and Kizuki closed itself | Kizuki ends itself if quitting takes over 20 seconds. Settings › Open folder: if `exit-hang.log` there has text in it, send that file to the developer. It holds no chat text. |
 
 ## What Kizuki never does
 

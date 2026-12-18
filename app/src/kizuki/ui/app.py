@@ -360,6 +360,9 @@ class MainWindow(QMainWindow):
         if self.thread is not None:
             self.thread.quit()
             self.thread.wait(10000)
+        if self._store is not None:
+            self._store.close()
+            self._store = None
 
     def show_window(self):
         self.showNormal()
@@ -536,6 +539,8 @@ def run(argv=None) -> int:
         QTimer.singleShot(1200, open_first)
         QTimer.singleShot(2200, snap)
     code = app.exec()
+    from ..exitguard import arm
+    app._exit_log = arm(Path(win.db_file).parent)     # RISK-020: never hang on Quit
     hotkey.unregister()
     win.shutdown()
     return code
